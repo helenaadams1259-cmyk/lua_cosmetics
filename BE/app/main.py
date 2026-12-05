@@ -7,6 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.controllers.account_controller import router as account_router
+from app.controllers.address_controller import router as address_router
 from app.controllers.admin_controller import router as admin_router
 from app.controllers.auth_controller import router as auth_router
 from app.controllers.brand_controller import router as brand_router
@@ -44,6 +45,7 @@ app.include_router(admin_router)
 app.include_router(order_router)
 app.include_router(vnpay_router)
 app.include_router(account_router)
+app.include_router(address_router)
 
 @app.get("/")
 def health_check():
