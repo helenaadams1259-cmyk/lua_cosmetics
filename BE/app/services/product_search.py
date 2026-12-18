@@ -49,6 +49,10 @@ _WORD = re.compile(r"[^\W\d_]+", re.UNICODE)
 _PRODUCT_TAG = re.compile(r"\s*\[\s*SP\s*(\d+)\s*\]")
 
 
+# Sản phẩm rẻ nhất của cửa hàng khoảng 28.000đ nên ngân sách dưới mức này là không thực tế.
+MIN_BUDGET = 10_000
+
+
 def extract_budget(text: str) -> Optional[int]:
     """Lấy mức giá tối đa khách nêu ("dưới 200k", "khoảng 1,5 triệu", "300.000đ")."""
     lowered = text.lower()
@@ -69,8 +73,8 @@ def extract_budget(text: str) -> Optional[int]:
             if match:
                 value = float(match.group(1))
 
-    if not value or value <= 0:
-        return None
+    if not value or value < MIN_BUDGET:
+        return None  # số quá nhỏ (ví dụ giá "1.000đ" khách tự bịa) không phải ngân sách thật
     if _APPROX_WORDS.search(lowered):
         value *= 1.2  # "khoảng 200k" thường chấp nhận hơn một chút
     return int(value)
