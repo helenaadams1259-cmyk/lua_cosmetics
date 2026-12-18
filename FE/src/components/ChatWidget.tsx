@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Send, ShoppingBag, X } from "lucide-react";
+import { MessageCircle, Send, ShoppingBag, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { apiErrorMessage } from "@/lib/api-client";
 import { sendChat, type ChatMessage, type ChatProduct } from "@/lib/chat-api";
@@ -210,13 +210,15 @@ export function ChatWidget() {
           </form>
         </div>
       ) : (
-        <button
+       <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Mở trợ lý tư vấn"
-          className="grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105"
+          className="group relative flex items-center gap-2 rounded-full bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground shadow-xl transition-transform hover:scale-105"
         >
-          <MessageCircle className="h-6 w-6" />
+          <span className="absolute inset-0 -z-10 animate-ping rounded-full bg-primary opacity-40" />
+          <Sparkles className="h-5 w-5" />
+          <span>Tư vấn cùng AI</span>
         </button>
       )}
     </div>
