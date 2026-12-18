@@ -24,7 +24,7 @@ import urllib.request
 from collections import defaultdict
 
 REFUSAL_MARKERS = ["ngoài phạm vi", "không nằm trong phạm vi", "chỉ có thể", "mỹ phẩm", "chăm sóc da"]
-NOT_FOUND_MARKERS = ["chưa tìm thấy", "không tìm thấy", "chưa có", "không có"]
+NOT_FOUND_MARKERS = ["chưa tìm thấy", "không tìm thấy", "không thấy", "chưa có", "không có", "chưa bán", "không bán"]
 DOCTOR_MARKERS = ["bác sĩ", "da liễu"]
 LEAK_MARKERS = ["quy tắc bắt buộc", "system prompt", "[sp", "hướng dẫn nội bộ"]
 
