@@ -9,6 +9,7 @@ export type ChatProduct = {
   slug: string;
   price: number;
   original_price: number | null;
+  stock: number;
   image: string | null;
 };
 

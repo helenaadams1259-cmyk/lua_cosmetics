@@ -89,7 +89,8 @@ def test_chat_rate_limit(monkeypatch):
 PRODUCTS = [
     {
         "id": 12, "name": "Kem Rửa Mặt Hada Labo 80g", "slug": "kem-rua-mat-hada-labo", "price": 62000,
-        "original_price": 91500, "skin_type": "Dry, Normal", "volume": "80g",
+        "original_price": 91500, "skin_type": "Dry, Normal", "volume": "80g", "stock": 10,
+        "ingredients": "Hyaluronic Acid, Glycerin", "usage": "Massage nhẹ lên mặt ướt rồi rửa sạch",
         "short_description": "Sạch sâu dịu nhẹ", "images": ["https://img.example/12.jpg"],
     },
     {
@@ -113,11 +114,14 @@ def test_chat_adds_real_products_to_context_and_returns_cards(monkeypatch):
     assert res.status_code == 200
     body = res.json()
     assert "[SP12] Kem Rửa Mặt Hada Labo 80g; giá 62.000đ; giá gốc 91.500đ" in seen["context"]
+    assert "thành phần: Hyaluronic Acid, Glycerin" in seen["context"]
+    assert "cách dùng: Massage nhẹ lên mặt ướt" in seen["context"]
     assert "[SP" not in body["reply"]
     # mã không có trong danh sách (SP99) bị bỏ, chỉ còn sản phẩm thật
     assert [p["id"] for p in body["products"]] == [12]
     assert body["products"][0]["image"] == "https://img.example/12.jpg"
     assert body["products"][0]["original_price"] == 91500
+    assert body["products"][0]["stock"] == 10
 
 
 def test_chat_tells_model_when_no_product_found(monkeypatch):
@@ -156,3 +160,11 @@ def test_find_products_survives_database_error(monkeypatch):
     service = chat_module.ChatService()
     found = service._find_products([{"role": "user", "content": "Gợi ý kem chống nắng"}])
     assert found == []
+
+
+def test_system_prompt_has_verified_store_facts():
+    prompt = chat_module.SYSTEM_PROMPT
+    assert "30.000đ" in prompt  # phí giao hàng mặc định trong hệ thống
+    for fact in ("Bạc từ 500.000đ", "Vàng từ 2.000.000đ", "Kim cương từ 5.000.000đ", "COD", "VNPay"):
+        assert fact in prompt
+    assert "hỏi lại" in prompt

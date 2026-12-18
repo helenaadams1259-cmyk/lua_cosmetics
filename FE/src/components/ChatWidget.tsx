@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
-import { MessageCircle, Send, X } from "lucide-react";
+import { MessageCircle, Send, ShoppingBag, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { apiErrorMessage } from "@/lib/api-client";
 import { sendChat, type ChatMessage, type ChatProduct } from "@/lib/chat-api";
+import { useCart } from "@/lib/cart";
 import { formatVND } from "@/lib/format";
+import { toast } from "sonner";
 
 const GREETING =
   "Xin chào! Mình là trợ lý của Lụa Cosmetics. Bạn cần tư vấn chăm sóc da hay cách mua hàng nào?";
@@ -20,34 +22,60 @@ const MAX_LENGTH = 1000;
 type ChatItem = ChatMessage & { products?: ChatProduct[] };
 
 function ProductMiniCard({ product }: { product: ChatProduct }) {
+  const { add } = useCart();
+  const outOfStock = product.stock <= 0;
+
+  const addToCart = () => {
+    const ok = add({
+      id: String(product.id),
+      slug: product.slug,
+      name: product.name,
+      price: product.price,
+      image: product.image ?? "",
+      stock: product.stock,
+    });
+    if (ok) toast.success("Đã thêm vào giỏ hàng");
+  };
+
   return (
-    <Link
-      to="/san-pham/$"
-      params={{ _splat: `${product.slug}-${product.id}.html` }}
-      className="flex items-center gap-3 rounded-xl border border-border bg-background p-2 transition-colors hover:bg-accent"
-    >
-      {product.image ? (
-        <img
-          src={product.image}
-          alt={product.name}
-          loading="lazy"
-          className="h-14 w-14 shrink-0 rounded-lg bg-muted object-cover"
-        />
-      ) : (
-        <div className="h-14 w-14 shrink-0 rounded-lg bg-muted" />
-      )}
-      <div className="min-w-0">
-        <p className="line-clamp-2 text-xs font-medium text-foreground">{product.name}</p>
-        <p className="mt-0.5 text-xs">
-          <span className="font-semibold text-primary">{formatVND(product.price)}</span>
-          {product.original_price && product.original_price > product.price && (
-            <span className="ml-2 text-muted-foreground line-through">
-              {formatVND(product.original_price)}
-            </span>
-          )}
-        </p>
-      </div>
-    </Link>
+    <div className="flex items-center gap-2 rounded-xl border border-border bg-background p-2">
+      <Link
+        to="/san-pham/$"
+        params={{ _splat: `${product.slug}-${product.id}.html` }}
+        className="flex min-w-0 flex-1 items-center gap-3 transition-colors hover:text-primary"
+      >
+        {product.image ? (
+          <img
+            src={product.image}
+            alt={product.name}
+            loading="lazy"
+            className="h-14 w-14 shrink-0 rounded-lg bg-muted object-cover"
+          />
+        ) : (
+          <div className="h-14 w-14 shrink-0 rounded-lg bg-muted" />
+        )}
+        <div className="min-w-0">
+          <p className="line-clamp-2 text-xs font-medium text-foreground">{product.name}</p>
+          <p className="mt-0.5 text-xs">
+            <span className="font-semibold text-primary">{formatVND(product.price)}</span>
+            {product.original_price && product.original_price > product.price && (
+              <span className="ml-2 text-muted-foreground line-through">
+                {formatVND(product.original_price)}
+              </span>
+            )}
+          </p>
+        </div>
+      </Link>
+      <button
+        type="button"
+        onClick={addToCart}
+        disabled={outOfStock}
+        aria-label={`Thêm ${product.name} vào giỏ hàng`}
+        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        <ShoppingBag className="h-4 w-4" />
+      </button>
+    </div>
   );
 }
 

@@ -17,10 +17,15 @@ STOPWORDS = {
     "vấn", "hợp", "phù", "cái", "món", "đồ", "nữa", "vậy", "thôi", "ok", "dạ", "vâng", "xin",
     "chào", "cảm", "ơn", "k", "nghìn", "ngàn", "triệu", "tr", "vnd", "vnđ", "đ", "thêm", "khác",
     "còn", "lại", "rồi", "đi", "ra", "vào", "khi", "nếu", "mà", "cũng", "đều", "tại", "ở", "từ",
+    # từ của câu hỏi "bán chạy / best seller": không phải tên sản phẩm
+    "bán", "chạy", "best", "seller", "bestseller", "hot", "phổ", "biến", "yêu", "thích", "nhiều",
 }
 
 # Câu hỏi chung chung muốn xem sản phẩm nhưng không nêu loại cụ thể.
-GENERIC_TRIGGERS = ("gợi ý", "giới thiệu", "bán chạy", "nên mua", "sản phẩm nào", "có gì")
+GENERIC_TRIGGERS = (
+    "gợi ý", "giới thiệu", "bán chạy", "nên mua", "sản phẩm nào", "có gì",
+    "best seller", "bestseller", "best-seller", "hot nhất", "phổ biến", "được yêu thích", "mua nhiều",
+)
 
 # Loại da (tiếng Việt) -> các cách ghi có thể gặp trong cột skin_type.
 SKIN_TERMS = {
@@ -150,9 +155,14 @@ def format_context(products: list[dict]) -> str:
             parts.append(f"loại da: {product['skin_type']}")
         if product.get("volume"):
             parts.append(f"dung tích: {product['volume']}")
-        description = (product.get("short_description") or "").strip().replace("\n", " ")
-        if description:
-            parts.append("mô tả: " + description[:150])
+        for label, key, limit in (
+            ("mô tả", "short_description", 150),
+            ("thành phần", "ingredients", 120),
+            ("cách dùng", "usage", 150),
+        ):
+            text = " ".join(str(product.get(key) or "").split())
+            if text:
+                parts.append(f"{label}: {text[:limit]}")
         lines.append("- " + "; ".join(parts))
     return "\n".join(lines)
 
@@ -176,6 +186,7 @@ def split_product_tags(reply: str, candidates: list[dict], limit: int = 3) -> tu
                 "slug": product["slug"],
                 "price": int(product["price"]),
                 "original_price": int(product["original_price"]) if product.get("original_price") else None,
+                "stock": int(product.get("stock") or 0),
                 "image": images[0] if images else None,
             }
         )
