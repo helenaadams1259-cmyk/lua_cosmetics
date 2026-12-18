@@ -7,14 +7,12 @@ import {
   useRouterState,
 } from "@tanstack/react-router";
 
-
-
-
 import { CartProvider } from "@/lib/cart";
 import { AdminProvider } from "@/lib/admin-store";
 import { CustomerAuthProvider } from "@/lib/customer-auth";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { ChatWidget } from "@/components/ChatWidget";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -89,20 +87,21 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <AdminProvider>
         <CustomerAuthProvider>
-        <CartProvider>
-          {isAdmin ? (
-            <Outlet />
-          ) : (
-            <div className="flex min-h-screen flex-col">
-              <Header />
-              <main className="flex-1">
-                <Outlet />
-              </main>
-              <Footer />
-            </div>
-          )}
-          <Toaster position="top-center" richColors />
-        </CartProvider>
+          <CartProvider>
+            {isAdmin ? (
+              <Outlet />
+            ) : (
+              <div className="flex min-h-screen flex-col">
+                <Header />
+                <main className="flex-1">
+                  <Outlet />
+                </main>
+                <Footer />
+                <ChatWidget />
+              </div>
+            )}
+            <Toaster position="top-center" richColors />
+          </CartProvider>
         </CustomerAuthProvider>
       </AdminProvider>
     </QueryClientProvider>

@@ -80,6 +80,59 @@ class ProductRepository(BaseRepository):
         rows = cursor.fetchall()
         return [self._decode_entity(dict(row)) for row in rows]
 
+    @staticmethod
+    def build_chat_search(keywords: list, skin_groups: list, max_price: int = None, limit: int = 4):
+        """Tạo câu SQL tìm sản phẩm cho trợ lý AI. Trả về (sql, params).
+
+        Mỗi từ khóa khớp tên sản phẩm, thương hiệu, danh mục hoặc mô tả ngắn thì +1 điểm;
+        mỗi nhóm loại da khớp cột skin_type thì +2 điểm. Chỉ lấy sản phẩm còn hàng.
+        """
+        score_parts = []
+        score_params: list = []
+        for keyword in keywords:
+            like = f"%{keyword}%"
+            score_parts.append(
+                "CASE WHEN (p.name LIKE %s OR b.name LIKE %s OR c.name LIKE %s "
+                "OR p.short_description LIKE %s) THEN 1 ELSE 0 END"
+            )
+            score_params.extend([like] * 4)
+        for variants in skin_groups:
+            condition = " OR ".join(["p.skin_type LIKE %s"] * len(variants))
+            score_parts.append(f"CASE WHEN ({condition}) THEN 2 ELSE 0 END")
+            score_params.extend(f"%{variant}%" for variant in variants)
+
+        score_sql = " + ".join(score_parts) if score_parts else "0"
+        wheres = ["p.stock > 0"]
+        where_params: list = []
+        if max_price is not None:
+            wheres.append("p.price <= %s")
+            where_params.append(max_price)
+        if score_parts:
+            wheres.append(f"({score_sql}) > 0")
+            where_params.extend(score_params)
+        else:
+            wheres.append("p.is_best_seller = 1")
+
+        sql = (
+            "SELECT p.id, p.name, p.slug, p.price, p.original_price, p.skin_type, p.volume, "
+            "p.short_description, p.images, "
+            f"({score_sql}) AS score "
+            "FROM products p "
+            "LEFT JOIN brands b ON p.brand_id = b.id "
+            "LEFT JOIN categories c ON p.category_id = c.id "
+            "WHERE " + " AND ".join(wheres) + " "
+            "ORDER BY score DESC, p.is_best_seller DESC, p.rating DESC, p.review_count DESC "
+            "LIMIT %s"
+        )
+        params = score_params + where_params + [limit]
+        return sql, params
+
+    def search_for_chat(self, keywords: list, skin_groups: list, max_price: int = None, limit: int = 4) -> list:
+        sql, params = self.build_chat_search(keywords, skin_groups, max_price, limit)
+        cursor = self._conn.cursor()
+        cursor.execute(sql, tuple(params))
+        return [self._decode_entity(dict(row)) for row in cursor.fetchall()]
+
     def get_by_slug(self, slug: str) -> dict:
         cursor = self._conn.cursor()
         cursor.execute(

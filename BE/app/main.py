@@ -12,6 +12,7 @@ from app.controllers.admin_controller import router as admin_router
 from app.controllers.auth_controller import router as auth_router
 from app.controllers.brand_controller import router as brand_router
 from app.controllers.category_controller import router as category_router
+from app.controllers.chat_controller import router as chat_router
 from app.controllers.order_controller import router as order_router
 from app.controllers.product_controller import router as product_router
 from app.controllers.user_controller import router as user_router
@@ -46,6 +47,7 @@ app.include_router(order_router)
 app.include_router(vnpay_router)
 app.include_router(account_router)
 app.include_router(address_router)
+app.include_router(chat_router)
 
 @app.get("/")
 def health_check():
