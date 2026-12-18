@@ -13,7 +13,7 @@ def test_extract_budget():
 
 def test_extract_skin_groups_and_keywords():
     groups = ps.extract_skin_groups("mình da dầu và da nhạy cảm")
-    assert ["oily", "dầu"] in groups and ["sensitive", "nhạy cảm"] in groups
+    assert ["da dầu", "oily", "dầu"] in groups and ["da nhạy cảm", "sensitive", "nhạy cảm"] in groups
     keywords = ps.extract_keywords("Gợi ý sữa rửa mặt cho da dầu dưới 200k")
     assert keywords == ["sữa", "rửa", "mặt"]
 
@@ -37,7 +37,7 @@ def test_split_product_tags_keeps_only_known_products():
 
 
 def test_build_chat_search_uses_parameters_not_string_concatenation():
-    sql, params = ProductRepository.build_chat_search(["rửa'; DROP TABLE products;--"], [["oily", "dầu"]], 100000, 4)
+    sql, params = ProductRepository.build_chat_search(["rửa'; DROP TABLE products;--"], [["da dầu", "oily", "dầu"]], 100000, 4)
     assert "DROP TABLE" not in sql
     assert sql.count("%s") == len(params)
     assert "p.stock > 0" in sql and "p.price <= %s" in sql

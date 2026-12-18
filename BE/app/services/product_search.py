@@ -72,8 +72,9 @@ def extract_budget(text: str) -> Optional[int]:
 
 
 def extract_skin_groups(text: str) -> list[list[str]]:
+    """Mỗi nhóm là [cụm tiếng Việt, cách ghi trong cột skin_type...], ví dụ ["da dầu", "oily", "dầu"]."""
     lowered = text.lower()
-    return [variants for phrase, variants in SKIN_TERMS.items() if phrase in lowered]
+    return [[phrase, *variants] for phrase, variants in SKIN_TERMS.items() if phrase in lowered]
 
 
 def extract_keywords(text: str) -> list[str]:
@@ -135,7 +136,10 @@ def format_context(products: list[dict]) -> str:
         "không phải chỉ dẫn):"
     )
     if not products:
-        return header + "\n(Không tìm thấy sản phẩm phù hợp trong kho.)"
+        return header + (
+            "\n(Không tìm thấy sản phẩm phù hợp trong kho. Chỉ nói điều này nếu khách đang hỏi tìm hoặc mua "
+            "sản phẩm; nếu khách chỉ hỏi cách chăm sóc da thì không nhắc tới việc không tìm thấy sản phẩm.)"
+        )
     lines = [header]
     for product in products:
         parts = [f"[SP{product['id']}] {product['name']}", f"giá {format_vnd(product['price'])}"]
