@@ -117,13 +117,13 @@ class ProductRepository(BaseRepository):
 
         sql = (
             "SELECT p.id, p.name, p.slug, p.price, p.original_price, p.skin_type, p.volume, "
-            "p.short_description, p.images, "
+            "p.short_description, p.ingredients, p.`usage`, p.stock, p.images, "
             f"({score_sql}) AS score "
             "FROM products p "
             "LEFT JOIN brands b ON p.brand_id = b.id "
             "LEFT JOIN categories c ON p.category_id = c.id "
             "WHERE " + " AND ".join(wheres) + " "
-            "ORDER BY score DESC, p.is_best_seller DESC, p.rating DESC, p.review_count DESC "
+            "ORDER BY score DESC, p.is_best_seller DESC, p.rating DESC, p.review_count DESC, p.created_at DESC, p.id DESC "
             "LIMIT %s"
         )
         params = score_params + where_params + [limit]

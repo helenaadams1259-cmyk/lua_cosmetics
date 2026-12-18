@@ -42,3 +42,20 @@ def test_build_chat_search_uses_parameters_not_string_concatenation():
     assert sql.count("%s") == len(params)
     assert "p.stock > 0" in sql and "p.price <= %s" in sql
     assert params[-1] == 4
+
+
+def test_best_seller_english_is_generic_trigger():
+    from app.services import product_search
+
+    request = product_search.build_search_request(["best seller bên mình là gì"])
+    assert request is not None
+
+
+def test_best_seller_questions_have_no_leftover_keywords():
+    from app.services import product_search
+
+    for text in ["sản phẩm bán chạy bên mình là món gì", "best seller bên mình là gì"]:
+        request = product_search.build_search_request([text])
+        assert request is not None
+        assert request["generic"] is True
+        assert request["keywords"] == []

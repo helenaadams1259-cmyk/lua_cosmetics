@@ -18,6 +18,7 @@ class ChatProduct(BaseModel):
     slug: str
     price: int
     original_price: Optional[int] = None
+    stock: int = 0
     image: Optional[str] = None
 
 
