@@ -166,3 +166,41 @@ export function repayOrder(orderId: string | number, callbackUrl: string): Promi
     auth: "customer",
   });
 }
+
+export type Address = {
+  id: number;
+  recipient_name: string;
+  phone: string;
+  province: string;
+  district: string;
+  ward: string;
+  street_address: string;
+  is_default: boolean;
+  created_at: string | null;
+};
+
+export type AddressPayload = Omit<Address, "id" | "created_at">;
+
+export function fetchAddresses(): Promise<Address[]> {
+  return apiRequest<Address[]>("/account/addresses", { auth: "customer" });
+}
+
+export function createAddress(payload: AddressPayload): Promise<Address> {
+  return apiRequest<Address>("/account/addresses", { method: "POST", body: payload, auth: "customer" });
+}
+
+export function updateAddress(id: number, payload: AddressPayload): Promise<Address> {
+  return apiRequest<Address>(`/account/addresses/${id}`, { method: "PUT", body: payload, auth: "customer" });
+}
+
+export function setDefaultAddress(id: number): Promise<Address> {
+  return apiRequest<Address>(`/account/addresses/${id}/default`, { method: "POST", auth: "customer" });
+}
+
+export function deleteAddress(id: number): Promise<unknown> {
+  return apiRequest(`/account/addresses/${id}`, { method: "DELETE", auth: "customer" });
+}
+
+export function formatAddress(a: Pick<Address, "street_address" | "ward" | "district" | "province">): string {
+  return [a.street_address, a.ward, a.district, a.province].filter(Boolean).join(", ");
+}

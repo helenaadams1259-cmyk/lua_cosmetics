@@ -8,7 +8,8 @@ import { PROVINCES } from "@/lib/vn-address";
 import { createOrder, vnpayCallbackUrl, type CreateOrderPayload } from "@/lib/orders-api";
 import { isValidUrl } from "@/lib/vnpay-api";
 import { apiErrorMessage } from "@/lib/api-client";
-import { fetchMembershipPreview, tierLabel } from "@/lib/customer-api";
+import { AddressDialog } from "@/components/account/AddressDialog";
+import { fetchAddresses, fetchMembershipPreview, formatAddress, tierLabel, type Address } from "@/lib/customer-api";
 import { useCustomerAuth } from "@/lib/customer-auth";
 
 const SHIPPING_FEE = 30000;
@@ -36,6 +37,28 @@ function Checkout() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "vnpay">("cod");
+  // null = nhập địa chỉ khác (thủ công); số = id địa chỉ đã lưu
+  const [selectedAddressId, setSelectedAddressId] = useState<number | null>(null);
+  const [addressDialogOpen, setAddressDialogOpen] = useState(false);
+  const addressesQuery = useQuery({
+    queryKey: ["addresses"],
+    queryFn: fetchAddresses,
+    enabled: Boolean(user),
+  });
+  const savedAddresses = addressesQuery.data ?? [];
+  const autoSelected = useRef(false);
+
+  const applyAddress = (a: Address) => {
+    setSelectedAddressId(a.id);
+    setFullName(a.recipient_name);
+    setPhone(a.phone);
+    setStreet(a.street_address);
+    const pIdx = PROVINCES.findIndex((p) => p.name === a.province);
+    setProvinceIdx(pIdx < 0 ? "" : pIdx);
+    const dIdx = pIdx < 0 ? -1 : PROVINCES[pIdx].districts.findIndex((d) => d.name === a.district);
+    setDistrictIdx(dIdx < 0 ? "" : dIdx);
+    setWard(dIdx < 0 ? "" : a.ward);
+  };
 
   const preview = useQuery({
     queryKey: ["membership-preview", user?.id, subtotal],
@@ -71,6 +94,12 @@ function Checkout() {
     setDistrictIdx(savedDistrictIdx);
     if (user.ward && savedDistricts[savedDistrictIdx].wards.includes(user.ward)) setWard(user.ward);
   }, [user]);
+
+  useEffect(() => {
+    if (autoSelected.current || savedAddresses.length === 0) return;
+    autoSelected.current = true;
+    applyAddress(savedAddresses.find((a) => a.is_default) ?? savedAddresses[0]);
+  }, [savedAddresses]);
 
   const validate = () => {
     const e: Record<string, string> = {};
@@ -200,6 +229,50 @@ function Checkout() {
 
           <section className="rounded-2xl border border-border bg-card p-6">
             <h2 className="mb-4 text-lg font-semibold">Địa chỉ giao hàng</h2>
+            {user && (
+              <div className="mb-5 space-y-2">
+                {savedAddresses.map((a) => (
+                  <label
+                    key={a.id}
+                    className={`flex cursor-pointer items-start gap-3 rounded-xl border-2 p-4 transition ${selectedAddressId === a.id ? "border-primary bg-primary/5" : "border-border"}`}
+                  >
+                    <input
+                      type="radio"
+                      name="saved_address"
+                      className="mt-1 h-4 w-4 accent-primary"
+                      checked={selectedAddressId === a.id}
+                      onChange={() => applyAddress(a)}
+                    />
+                    <div className="text-sm">
+                      <p className="font-semibold">
+                        {a.recipient_name} · {a.phone}
+                        {a.is_default && <span className="ml-2 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">Mặc định</span>}
+                      </p>
+                      <p className="text-muted-foreground">{formatAddress(a)}</p>
+                    </div>
+                  </label>
+                ))}
+                <label
+                  className={`flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition ${selectedAddressId === null ? "border-primary bg-primary/5" : "border-border"}`}
+                >
+                  <input
+                    type="radio"
+                    name="saved_address"
+                    className="h-4 w-4 accent-primary"
+                    checked={selectedAddressId === null}
+                    onChange={() => setSelectedAddressId(null)}
+                  />
+                  <span className="text-sm font-semibold">Giao đến địa chỉ khác (nhập bên dưới)</span>
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setAddressDialogOpen(true)}
+                  className="text-sm font-semibold text-primary hover:underline"
+                >
+                  + Thêm địa chỉ mới vào sổ địa chỉ
+                </button>
+              </div>
+            )}
             <div className="grid gap-4 md:grid-cols-3">
               <Field label="Tỉnh / Thành phố *" error={errors.province}>
                 <select
@@ -336,6 +409,18 @@ function Checkout() {
         </aside>
         </fieldset>
       </form>
+      {addressDialogOpen && (
+        <AddressDialog
+          defaultName={user?.name}
+          defaultPhone={user?.phone ?? ""}
+          onClose={() => setAddressDialogOpen(false)}
+          onSaved={(a) => {
+            setAddressDialogOpen(false);
+            applyAddress(a);
+            addressesQuery.refetch();
+          }}
+        />
+      )}
       {submitting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/40 backdrop-blur-sm animate-fade-in">
           <div className="mx-4 flex flex-col items-center gap-4 rounded-2xl bg-card px-8 py-8 text-center shadow-2xl">
