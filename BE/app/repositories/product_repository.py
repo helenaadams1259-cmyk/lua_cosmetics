@@ -85,7 +85,7 @@ class ProductRepository(BaseRepository):
         """Tạo câu SQL tìm sản phẩm cho trợ lý AI. Trả về (sql, params).
 
         Mỗi từ khóa khớp tên sản phẩm, thương hiệu, danh mục hoặc mô tả ngắn thì +1 điểm;
-        mỗi nhóm loại da khớp cột skin_type thì +2 điểm. Chỉ lấy sản phẩm còn hàng.
+        mỗi nhóm loại da (cột skin_type, hoặc cụm như "da dầu" trong tên/mô tả) khớp thì +2 điểm. Chỉ lấy sản phẩm còn hàng.
         """
         score_parts = []
         score_params: list = []
@@ -96,10 +96,12 @@ class ProductRepository(BaseRepository):
                 "OR p.short_description LIKE %s) THEN 1 ELSE 0 END"
             )
             score_params.extend([like] * 4)
-        for variants in skin_groups:
-            condition = " OR ".join(["p.skin_type LIKE %s"] * len(variants))
-            score_parts.append(f"CASE WHEN ({condition}) THEN 2 ELSE 0 END")
+        for group in skin_groups:
+            phrase, variants = group[0], group[1:]
+            conditions = ["p.skin_type LIKE %s"] * len(variants) + ["p.name LIKE %s", "p.short_description LIKE %s"]
+            score_parts.append(f"CASE WHEN ({' OR '.join(conditions)}) THEN 2 ELSE 0 END")
             score_params.extend(f"%{variant}%" for variant in variants)
+            score_params.extend([f"%{phrase}%"] * 2)
 
         score_sql = " + ".join(score_parts) if score_parts else "0"
         wheres = ["p.stock > 0"]

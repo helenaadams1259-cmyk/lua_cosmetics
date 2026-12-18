@@ -131,6 +131,7 @@ def test_chat_tells_model_when_no_product_found(monkeypatch):
     monkeypatch.setattr(chat_controller.chat_service, "_call_model", fake)
     res = client.post("/chat", json=_body(("user", "Có serum vitamin C không?")))
     assert "Không tìm thấy sản phẩm phù hợp" in seen["context"]
+    assert "chỉ hỏi cách chăm sóc da thì không nhắc" in seen["context"]
     assert res.json()["products"] == []
 
 
