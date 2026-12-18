@@ -17,7 +17,6 @@ def _client_id(request: Request) -> str:
 @router.post("", response_model=ChatResponse)
 def chat(payload: ChatRequest, request: Request):
     try:
-        reply = chat_service.reply([m.model_dump() for m in payload.messages], _client_id(request))
+        return chat_service.reply([m.model_dump() for m in payload.messages], _client_id(request))
     except ChatError as exc:
         raise HTTPException(status_code=exc.status_code, detail=exc.message) from exc
-    return {"reply": reply}

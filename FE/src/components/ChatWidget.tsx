@@ -1,22 +1,59 @@
+import { Link } from "@tanstack/react-router";
 import { MessageCircle, Send, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { apiErrorMessage } from "@/lib/api-client";
-import { sendChat, type ChatMessage } from "@/lib/chat-api";
+import { sendChat, type ChatMessage, type ChatProduct } from "@/lib/chat-api";
+import { formatVND } from "@/lib/format";
 
 const GREETING =
   "Xin chào! Mình là trợ lý của Lụa Cosmetics. Bạn cần tư vấn chăm sóc da hay cách mua hàng nào?";
 
 const SUGGESTIONS = [
   "Da dầu nên chăm sóc thế nào?",
-  "Mình nên dùng toner như thế nào?",
+  "Gợi ý sữa rửa mặt cho da dầu dưới 200k",
   "Cách đặt hàng và thanh toán trên web?",
 ];
 
 const MAX_LENGTH = 1000;
 
+/** Tin nhắn hiển thị: tin của trợ lý có thể kèm thẻ sản phẩm. */
+type ChatItem = ChatMessage & { products?: ChatProduct[] };
+
+function ProductMiniCard({ product }: { product: ChatProduct }) {
+  return (
+    <Link
+      to="/san-pham/$"
+      params={{ _splat: `${product.slug}-${product.id}.html` }}
+      className="flex items-center gap-3 rounded-xl border border-border bg-background p-2 transition-colors hover:bg-accent"
+    >
+      {product.image ? (
+        <img
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+          className="h-14 w-14 shrink-0 rounded-lg bg-muted object-cover"
+        />
+      ) : (
+        <div className="h-14 w-14 shrink-0 rounded-lg bg-muted" />
+      )}
+      <div className="min-w-0">
+        <p className="line-clamp-2 text-xs font-medium text-foreground">{product.name}</p>
+        <p className="mt-0.5 text-xs">
+          <span className="font-semibold text-primary">{formatVND(product.price)}</span>
+          {product.original_price && product.original_price > product.price && (
+            <span className="ml-2 text-muted-foreground line-through">
+              {formatVND(product.original_price)}
+            </span>
+          )}
+        </p>
+      </div>
+    </Link>
+  );
+}
+
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [messages, setMessages] = useState<ChatItem[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,14 +66,19 @@ export function ChatWidget() {
   const send = async (text: string) => {
     const content = text.trim();
     if (!content || loading) return;
-    const next: ChatMessage[] = [...messages, { role: "user", content }];
+    const next: ChatItem[] = [...messages, { role: "user", content }];
     setMessages(next);
     setInput("");
     setError(null);
     setLoading(true);
     try {
-      const reply = await sendChat(next);
-      setMessages([...next, { role: "assistant", content: reply }]);
+      // Chỉ gửi vai trò và nội dung, không gửi kèm thẻ sản phẩm.
+      const history: ChatMessage[] = next.map(({ role, content: text }) => ({
+        role,
+        content: text,
+      }));
+      const res = await sendChat(history);
+      setMessages([...next, { role: "assistant", content: res.reply, products: res.products }]);
     } catch (e) {
       setError(apiErrorMessage(e, "Không gửi được câu hỏi, vui lòng thử lại."));
     } finally {
@@ -97,11 +139,17 @@ export function ChatWidget() {
                   {m.content}
                 </div>
               ) : (
-                <div
-                  key={i}
-                  className="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-muted px-3 py-2 text-foreground"
-                >
-                  {m.content}
+                <div key={i} className="max-w-[85%] space-y-2">
+                  <div className="whitespace-pre-wrap break-words rounded-2xl rounded-tl-sm bg-muted px-3 py-2 text-foreground">
+                    {m.content}
+                  </div>
+                  {m.products && m.products.length > 0 && (
+                    <div className="space-y-2">
+                      {m.products.map((p) => (
+                        <ProductMiniCard key={p.id} product={p} />
+                      ))}
+                    </div>
+                  )}
                 </div>
               ),
             )}

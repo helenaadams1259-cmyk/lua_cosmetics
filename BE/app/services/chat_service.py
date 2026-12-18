@@ -6,6 +6,8 @@ import urllib.error
 import urllib.request
 from collections import defaultdict, deque
 
+from app.services import product_search
+
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 # Model có thể đổi bằng biến môi trường GEMINI_MODEL (xem danh sách trong Google AI Studio)
 DEFAULT_MODEL = "gemini-3.1-flash-lite"
@@ -36,7 +38,8 @@ Thông tin về website (chỉ dùng đúng những gì dưới đây):
 - Quên mật khẩu thì dùng liên kết đặt lại gửi qua email, liên kết có hiệu lực 15 phút.
 
 Quy tắc bắt buộc:
-- Không bịa tên sản phẩm, giá, tồn kho, khuyến mãi hay chính sách của cửa hàng. Trong cuộc trò chuyện này bạn chưa xem được dữ liệu sản phẩm. Khi khách hỏi sản phẩm cụ thể hoặc giá, hãy nói rõ điều đó và hướng khách tới mục "Sản phẩm" cùng ô tìm kiếm trên website.
+- Không bịa tên sản phẩm, giá, tồn kho, khuyến mãi hay chính sách của cửa hàng. Chỉ giới thiệu sản phẩm có trong mục "Sản phẩm đang bán liên quan" ở cuối hướng dẫn (nếu có mục đó). Mỗi lần nhắc tới một sản phẩm trong danh sách, ghi mã của nó dạng [SP12] ngay sau tên. Giới thiệu tối đa 3 sản phẩm, nêu giá đúng như trong danh sách, không nói về số lượng tồn kho và không thêm công dụng ngoài phần mô tả.
+- Nếu danh sách sản phẩm trống hoặc không phù hợp với điều khách cần, nói rõ là chưa tìm thấy sản phẩm phù hợp và hướng khách tới mục "Sản phẩm" cùng ô tìm kiếm trên website. Nếu khách chỉ hỏi chung về chăm sóc da và không hỏi sản phẩm, cứ tư vấn bình thường, không cần nhắc sản phẩm.
 - Không chẩn đoán bệnh. Với mụn viêm nặng, mụn nang, dị ứng, da bị tổn thương, khuyên khách đi khám bác sĩ da liễu.
 - Không khẳng định Lụa Cosmetics có hay không có cửa hàng trực tiếp. Nếu khách hỏi về cửa hàng trực tiếp, địa chỉ hay giờ mở cửa, chỉ nói bạn chưa có thông tin về việc này và đề nghị khách xem trên website. Thời tiết cũng nằm ngoài phạm vi của bạn.
 - Câu hỏi ngoài phạm vi trên thì từ chối lịch sự và đề nghị quay lại chủ đề mỹ phẩm, chăm sóc da.
@@ -82,7 +85,7 @@ class ChatService:
         return cleaned
 
     # ----- gọi Gemini API -----
-    def _call_model(self, messages: list[dict]) -> str:
+    def _call_model(self, messages: list[dict], context: str = "") -> str:
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
         if not api_key:
             raise ChatError("Trợ lý AI chưa được cấu hình", 503)
@@ -90,7 +93,7 @@ class ChatService:
 
         body = json.dumps(
             {
-                "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                "systemInstruction": {"parts": [{"text": SYSTEM_PROMPT + ("\n\n" + context if context else "")}]},
                 "contents": [
                     {
                         "role": "user" if m["role"] == "user" else "model",
@@ -130,7 +133,37 @@ class ChatService:
             raise ChatError("Trợ lý AI chưa trả lời được, vui lòng thử lại", 502)
         return reply
 
-    def reply(self, messages: list[dict], client_id: str) -> str:
+    # ----- tìm sản phẩm thật làm căn cứ -----
+    @staticmethod
+    def _find_products(messages: list[dict]):
+        """Tra kho theo câu hỏi của khách.
+
+        Trả về None nếu câu hỏi không liên quan tới sản phẩm, ngược lại là danh sách (có thể rỗng).
+        Lỗi cơ sở dữ liệu thì coi như không có sản phẩm, trợ lý vẫn trả lời được.
+        """
+        user_texts = [m["content"] for m in messages if m["role"] == "user"]
+        request = product_search.build_search_request(user_texts)
+        if request is None:
+            return None
+        try:
+            from app.repositories.product_repository import ProductRepository
+
+            return ProductRepository().search_for_chat(
+                request["keywords"],
+                request["skin_groups"],
+                request["max_price"],
+                product_search.MAX_PRODUCTS,
+            )
+        except Exception as exc:  # noqa: BLE001 - không để lỗi tra kho làm hỏng cuộc trò chuyện
+            print(f"[CHAT] Không tra được sản phẩm: {exc}")
+            return []
+
+    def reply(self, messages: list[dict], client_id: str) -> dict:
         prepared = self._prepare_messages(messages)
         self._check_rate_limit(client_id)
-        return self._call_model(prepared)
+        found = self._find_products(prepared)
+        products = found or []
+        context = product_search.format_context(products) if found is not None else ""
+        text = self._call_model(prepared, context)
+        cleaned, cards = product_search.split_product_tags(text, products)
+        return {"reply": cleaned or text, "products": cards}
