@@ -399,8 +399,8 @@ function OrdersPage() {
                   </div>
                 )}
                 {viewing.transactions && viewing.transactions.length > 0 && (
-                  <div className="mt-3 overflow-hidden rounded-md border border-slate-200 bg-white">
-                    <table className="w-full text-xs">
+                  <div className="mt-3 overflow-x-auto rounded-md border border-slate-200 bg-white">
+                    <table className="w-full min-w-[440px] text-xs">
                       <thead className="bg-slate-50 uppercase text-slate-500">
                         <tr>
                           <th className="px-2 py-1.5 text-left">Mã tham chiếu</th>
@@ -448,8 +448,8 @@ function OrdersPage() {
 
               <div>
                 <div className="mb-2 text-xs font-medium uppercase text-slate-500">Sản phẩm</div>
-                <div className="overflow-hidden rounded-lg border border-slate-200">
-                  <table className="w-full text-sm">
+                <div className="overflow-x-auto rounded-lg border border-slate-200">
+                  <table className="w-full min-w-[460px] text-sm">
                     <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                       <tr>
                         <th className="px-3 py-2 text-left">Sản phẩm</th>
@@ -470,7 +470,7 @@ function OrdersPage() {
                                   className="h-10 w-10 rounded object-cover"
                                 />
                               )}
-                              <span>{it.product_name}</span>
+                              <span className="min-w-[140px]">{it.product_name}</span>
                             </div>
                           </td>
                           <td className="px-3 py-2 text-right">{formatVND(it.product_price)}</td>
@@ -680,7 +680,7 @@ function Info({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <div className="text-xs uppercase text-slate-500">{label}</div>
-      <div className="mt-0.5 text-slate-800">{value}</div>
+      <div className="mt-0.5 break-words text-slate-800">{value}</div>
     </div>
   );
 }
