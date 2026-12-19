@@ -101,7 +101,7 @@ function OrderDetailPage() {
       </Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Chi tiết đơn hàng {orderDisplayCode(order)}</h1>
+        <h1 className="min-w-0 break-words text-xl font-bold sm:text-2xl">Chi tiết đơn hàng {orderDisplayCode(order)}</h1>
         <span data-testid="order-status" className={`rounded-full px-3 py-1 text-xs font-medium ${status.className}`}>
           {status.label}
         </span>
@@ -116,8 +116,8 @@ function OrderDetailPage() {
         </div>
       )}
 
-      <div className="grid gap-5 xl:grid-cols-[1fr_360px]">
-        <div className="space-y-5">
+      <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 space-y-5">
           <section className="rounded-2xl border border-border bg-card p-5">
             <h2 className="text-base font-semibold">Sản phẩm</h2>
             <ul className="mt-2 divide-y divide-border">
@@ -183,7 +183,7 @@ function OrderDetailPage() {
           )}
         </div>
 
-        <div className="space-y-5">
+        <div className="min-w-0 space-y-5">
           <section className="rounded-2xl border border-border bg-card p-5">
             <h2 className="text-base font-semibold">Thông tin thanh toán</h2>
             <dl className="mt-3 space-y-2.5 text-sm">
