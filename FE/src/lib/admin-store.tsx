@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { useRouterState } from "@tanstack/react-router";
 import {
   MOCK_USERS,
   MOCK_PRODUCTS,
@@ -10,7 +11,7 @@ import {
   type AdminBrand,
 } from "./admin-data";
 import {
-  AUTH_TOKEN_KEY,
+  getAuthToken,
   clearAuthToken,
   setAuthToken,
   fetchAdminMe,
@@ -95,7 +96,7 @@ export function AdminProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const hasToken = !!localStorage.getItem(AUTH_TOKEN_KEY);
+      const hasToken = !!getAuthToken();
       setAuthed(hasToken);
       if (hasToken) {
         const cached = getCachedAdminUser();
@@ -154,6 +155,16 @@ export function AdminProvider({ children }: { children: ReactNode }) {
     setAuthed(false);
     setUser(null);
   };
+
+  // Rời khu vực /admin sang trang cửa hàng thì xóa phiên quản trị.
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const wasInAdmin = useRef(false);
+  useEffect(() => {
+    const inAdmin = pathname.startsWith("/admin");
+    if (wasInAdmin.current && !inAdmin) logout();
+    wasInAdmin.current = inAdmin;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname]);
 
   return (
     <AdminCtx.Provider
