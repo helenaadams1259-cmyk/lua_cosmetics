@@ -56,6 +56,7 @@ function toEditForm(o: Order): EditForm {
   return {
     customer_name: o.customer_name ?? "",
     phone: o.phone ?? "",
+    email: o.email ?? "",
     province: o.province ?? "",
     district: o.district ?? "",
     ward: o.ward ?? "",
@@ -208,7 +209,7 @@ function OrdersPage() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Tìm theo mã đơn, khách hàng, SĐT hoặc mã giao dịch VNPay..."
+              placeholder="Tìm theo mã đơn, khách hàng, SĐT, email hoặc mã giao dịch VNPay..."
               className="w-full rounded-lg border border-slate-200 py-2 pl-9 pr-3 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100"
             />
           </div>
@@ -534,6 +535,15 @@ function OrdersPage() {
                 <input
                   value={editForm.phone}
                   onChange={(e) => patchForm({ phone: e.target.value })}
+                  className="input"
+                />
+              </Field>
+              <Field label="Email">
+                <input
+                  type="email"
+                  value={editForm.email ?? ""}
+                  onChange={(e) => patchForm({ email: e.target.value })}
+                  placeholder="email@example.com"
                   className="input"
                 />
               </Field>
