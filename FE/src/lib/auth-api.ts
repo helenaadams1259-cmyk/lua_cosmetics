@@ -40,21 +40,22 @@ export async function fetchAdminMe(): Promise<AdminMe> {
 
 export function getAuthToken(): string | null {
   if (typeof window === "undefined") return null;
-  return localStorage.getItem(AUTH_TOKEN_KEY);
+  return sessionStorage.getItem(AUTH_TOKEN_KEY);
 }
 
 export function setAuthToken(token: string) {
-  localStorage.setItem(AUTH_TOKEN_KEY, token);
+  sessionStorage.setItem(AUTH_TOKEN_KEY, token);
 }
 
 export function clearAuthToken() {
-  localStorage.removeItem(AUTH_TOKEN_KEY);
+  sessionStorage.removeItem(AUTH_TOKEN_KEY);
+  localStorage.removeItem(AUTH_TOKEN_KEY); // dọn phiên cũ từ bản trước
 }
 
 export function getCachedAdminUser(): AdminMe | null {
   if (typeof window === "undefined") return null;
   try {
-    const raw = localStorage.getItem(ADMIN_USER_KEY);
+    const raw = sessionStorage.getItem(ADMIN_USER_KEY);
     return raw ? (JSON.parse(raw) as AdminMe) : null;
   } catch {
     return null;
@@ -63,7 +64,7 @@ export function getCachedAdminUser(): AdminMe | null {
 
 export function setCachedAdminUser(user: AdminMe) {
   try {
-    localStorage.setItem(ADMIN_USER_KEY, JSON.stringify(user));
+    sessionStorage.setItem(ADMIN_USER_KEY, JSON.stringify(user));
   } catch {
     // ignore
   }
@@ -71,6 +72,7 @@ export function setCachedAdminUser(user: AdminMe) {
 
 export function clearCachedAdminUser() {
   try {
+    sessionStorage.removeItem(ADMIN_USER_KEY);
     localStorage.removeItem(ADMIN_USER_KEY);
   } catch {
     // ignore
