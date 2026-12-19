@@ -61,7 +61,7 @@ export function AdminShell({ children, title }: { children: ReactNode; title: st
     <div className="flex min-h-screen bg-slate-50 text-slate-800">
       <aside
         className={cn(
-          "flex flex-col border-r border-slate-200 bg-white transition-all duration-200",
+          "flex shrink-0 flex-col border-r border-slate-200 bg-white transition-all duration-200",
           collapsed ? "w-16" : "w-64",
         )}
       >
@@ -119,11 +119,11 @@ export function AdminShell({ children, title }: { children: ReactNode; title: st
         </div>
       </aside>
 
-      <div className="flex flex-1 flex-col">
-        <header className="flex h-16 items-center justify-between border-b border-slate-200 bg-white px-6">
-          <h1 className="text-lg font-semibold text-slate-800">{title}</h1>
-          <div className="flex items-center gap-3">
-            <div className="text-right">
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex h-16 items-center justify-between gap-2 border-b border-slate-200 bg-white px-3 sm:px-6">
+          <h1 className="min-w-0 truncate text-base font-semibold text-slate-800 sm:text-lg">{title}</h1>
+          <div className="flex shrink-0 items-center gap-3">
+            <div className="hidden text-right sm:block">
               <div className="text-sm font-medium">{user?.name || "Admin"}</div>
               <div className="text-xs text-slate-500">
                 {user?.is_admin ? "Quản trị viên" : user?.username || "Quản trị viên"}
@@ -131,13 +131,13 @@ export function AdminShell({ children, title }: { children: ReactNode; title: st
             </div>
             <button
               onClick={handleLogout}
-              className="rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100"
+              className="hidden rounded-md border border-slate-200 px-3 py-1.5 text-sm text-slate-600 hover:bg-slate-100 sm:block"
             >
               Đăng xuất
             </button>
           </div>
         </header>
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 p-3 sm:p-6">{children}</main>
       </div>
     </div>
   );
