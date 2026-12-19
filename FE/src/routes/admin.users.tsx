@@ -130,7 +130,7 @@ function UsersPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[640px] text-sm">
             <thead className="bg-slate-50 text-left text-xs uppercase text-slate-500">
               <tr>
                 <th className="px-4 py-3">ID</th>
@@ -284,7 +284,7 @@ export function Pagination({
 }) {
   return (
     <div className="flex flex-col gap-2 border-t border-slate-200 px-4 py-3 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <span>Tổng cộng {total} bản ghi</span>
         <label className="flex items-center gap-2">
           <span className="text-slate-500">Hiển thị</span>
