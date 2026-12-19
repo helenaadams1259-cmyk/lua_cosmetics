@@ -1,5 +1,6 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
+import { useCustomerAuth } from "@/lib/customer-auth";
 
 export type CartProduct = {
   id: string;
@@ -62,6 +63,18 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(items));
   }, [items]);
+
+  // Khi khách đăng xuất (từ có tài khoản sang không có) thì xóa giỏ hàng.
+  const { user } = useCustomerAuth();
+  const wasLoggedIn = useRef(false);
+  useEffect(() => {
+    if (user) {
+      wasLoggedIn.current = true;
+    } else if (wasLoggedIn.current) {
+      wasLoggedIn.current = false;
+      setItems([]);
+    }
+  }, [user]);
 
   const add = (product: CartProduct, qty = 1): boolean => {
     const stock = typeof product.stock === "number" ? product.stock : Infinity;
