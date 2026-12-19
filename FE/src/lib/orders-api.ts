@@ -88,6 +88,7 @@ export type Order = {
 export type UpdateOrderPayload = {
   customer_name: string;
   phone: string;
+  email?: string;
   province: string;
   district: string;
   ward: string;

@@ -380,12 +380,12 @@ class OrderRepository:
         if q and q.strip():
             pattern = f"%{q.strip()}%"
             wheres.append(
-                "(CAST(o.id AS CHAR) = %s OR o.customer_name LIKE %s OR o.phone LIKE %s "
+                "(CAST(o.id AS CHAR) = %s OR o.customer_name LIKE %s OR o.phone LIKE %s OR o.email LIKE %s "
                 "OR o.vnpay_txn_ref LIKE %s OR o.vnpay_transaction_no LIKE %s "
                 "OR EXISTS (SELECT 1 FROM payment_transactions t WHERE t.order_id = o.id "
                 "AND (t.txn_ref LIKE %s OR t.transaction_no LIKE %s)))"
             )
-            params.extend([q.strip(), pattern, pattern, pattern, pattern, pattern, pattern])
+            params.extend([q.strip(), pattern, pattern, pattern, pattern, pattern, pattern, pattern])
         if payment_status:
             wheres.append("o.payment_status = %s")
             params.append(payment_status)
