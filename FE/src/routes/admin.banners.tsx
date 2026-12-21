@@ -230,8 +230,8 @@ function BannersPage() {
 const inputCls =
   "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100";
 
-const OUT_W = 1920;
-const OUT_H = 480; // tỉ lệ 4:1
+const OUT_W = 1680;
+const OUT_H = 600; // tỉ lệ 2.8:1 (khớp khung banner trang chủ)
 const MAX_SOURCE_MB = 12;
 
 function BannerFormDialog({
@@ -268,7 +268,7 @@ function BannerFormDialog({
     setUrlSize(null);
   }, [initial, open]);
 
-  // Cắt vùng nhìn thấy theo đúng khung 4:1 rồi nén JPG chất lượng cao
+  // Cắt vùng nhìn thấy theo đúng khung 2.8:1 rồi nén JPG chất lượng cao
   const geometry = img
     ? (() => {
         const scale = Math.max(OUT_W / img.naturalWidth, OUT_H / img.naturalHeight) * zoom;
@@ -320,9 +320,9 @@ function BannerFormDialog({
     image.src = url;
   };
 
-  const lowRes = geometry ? geometry.vw < 1200 : false;
+  const lowRes = geometry ? geometry.vw < 1100 : false;
   const urlRatio = urlSize ? urlSize.w / urlSize.h : null;
-  const urlOk = urlSize !== null && urlRatio !== null && urlRatio >= 3.4 && urlRatio <= 4.6 && urlSize.w >= 1200;
+  const urlOk = urlSize !== null && urlRatio !== null && urlRatio >= 2.5 && urlRatio <= 3.1 && urlSize.w >= 1000;
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && !submitting && onClose()}>
@@ -397,11 +397,11 @@ function BannerFormDialog({
                     className="block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-pink-50 file:px-3 file:py-2 file:text-pink-700"
                   />
                   <p className="text-xs text-slate-500">
-                    Chọn ảnh ngang, càng lớn càng đẹp (khuyến nghị rộng từ 1920px). Hệ thống tự cắt về tỉ lệ 4:1 và xuất ảnh {OUT_W}×{OUT_H}.
+                    Chọn ảnh ngang, càng lớn càng đẹp (khuyến nghị rộng từ 1680px). Hệ thống tự cắt về tỉ lệ 2.8:1 và xuất ảnh {OUT_W}×{OUT_H}.
                   </p>
                   {img && geometry && (
                     <>
-                      {cropped && <img src={cropped} alt="" className="aspect-[4/1] w-full rounded-lg border border-slate-200 object-cover" />}
+                      {cropped && <img src={cropped} alt="" className="aspect-[2.8/1] w-full rounded-lg border border-slate-200 object-cover" />}
                       <div className="grid gap-2 text-xs text-slate-600 sm:grid-cols-3">
                         <label>
                           Vị trí ngang
@@ -419,7 +419,7 @@ function BannerFormDialog({
                       <p className={"text-xs " + (lowRes ? "text-amber-700" : "text-green-700")}>
                         Ảnh gốc {img.naturalWidth}×{img.naturalHeight}.{" "}
                         {lowRes
-                          ? "Vùng đã chọn nhỏ hơn 1200px nên ảnh có thể bị mờ. Hãy dùng ảnh lớn hơn hoặc giảm phóng to."
+                          ? "Vùng đã chọn nhỏ hơn 1100px nên ảnh có thể bị mờ. Hãy dùng ảnh lớn hơn hoặc giảm phóng to."
                           : "Chất lượng đạt yêu cầu."}
                       </p>
                     </>
@@ -427,7 +427,7 @@ function BannerFormDialog({
                   {!img && initial?.uploaded && initial.image_url && (
                     <div>
                       <p className="mb-1 text-xs text-slate-500">Ảnh hiện tại (chọn ảnh mới nếu muốn thay):</p>
-                      <img src={initial.image_url} alt="" className="aspect-[4/1] w-full rounded-lg border border-slate-200 object-cover" />
+                      <img src={initial.image_url} alt="" className="aspect-[2.8/1] w-full rounded-lg border border-slate-200 object-cover" />
                     </div>
                   )}
                 </div>
@@ -443,7 +443,7 @@ function BannerFormDialog({
                     className={inputCls}
                   />
                   <p className="text-xs text-slate-500">
-                    Quy định: ảnh ngang tỉ lệ 4:1, tối thiểu 1200×300, khuyến nghị 1920×480.
+                    Quy định: ảnh ngang tỉ lệ 2.8:1, tối thiểu 1000×357, khuyến nghị 1680×600.
                   </p>
                   {urlValue.trim() && (
                     <img
@@ -451,7 +451,7 @@ function BannerFormDialog({
                       alt=""
                       onLoad={(e) => setUrlSize({ w: e.currentTarget.naturalWidth, h: e.currentTarget.naturalHeight })}
                       onError={() => setUrlSize(null)}
-                      className="aspect-[4/1] w-full rounded-lg border border-slate-200 object-cover"
+                      className="aspect-[2.8/1] w-full rounded-lg border border-slate-200 object-cover"
                     />
                   )}
                   {urlSize && (
