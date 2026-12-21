@@ -19,6 +19,8 @@ import {
   type ProductHighlights,
 } from "@/lib/products-api";
 
+import { HomeBanner } from "@/components/HomeBanner";
+
 export const Route = createFileRoute("/")({
   component: Home,
 });
@@ -61,6 +63,8 @@ function Home() {
 
   return (
     <div>
+      <HomeBanner />
+
       {/* Hero */}
       <section className="relative overflow-hidden bg-gradient-to-br from-pink-soft via-background to-beige">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:px-6 md:py-24">

@@ -20,7 +20,7 @@ export function Header() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 md:px-6">
         <Link to="/" className="flex items-center gap-2">
-          <div className="grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">
+          <div className="logo-mark grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">
             L
           </div>
           <span className="font-display text-xl font-bold text-foreground">Lụa Cosmetics</span>

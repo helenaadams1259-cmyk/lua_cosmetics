@@ -19,12 +19,14 @@ import { Route as QuenMatKhauRouteImport } from './routes/quen-mat-khau'
 import { Route as TaiKhoanRouteImport } from './routes/tai-khoan'
 import { Route as ThanhToanRouteImport } from './routes/thanh-toan'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminBannersRouteImport } from './routes/admin.banners'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
+import { Route as AdminThemesRouteImport } from './routes/admin.themes'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as SanPhamIndexRouteImport } from './routes/san-pham.index'
 import { Route as SanPhamSplatRouteImport } from './routes/san-pham.$'
@@ -84,6 +86,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
   path: '/admin/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminBannersRoute = AdminBannersRouteImport.update({
+  id: '/admin/banners',
+  path: '/admin/banners',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminBrandsRoute = AdminBrandsRouteImport.update({
   id: '/admin/brands',
   path: '/admin/brands',
@@ -112,6 +119,11 @@ const AdminOrdersRoute = AdminOrdersRouteImport.update({
 const AdminProductsRoute = AdminProductsRouteImport.update({
   id: '/admin/products',
   path: '/admin/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminThemesRoute = AdminThemesRouteImport.update({
+  id: '/admin/themes',
+  path: '/admin/themes',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
@@ -165,12 +177,14 @@ export interface FileRoutesByFullPath {
   '/quen-mat-khau': typeof QuenMatKhauRoute
   '/tai-khoan': typeof TaiKhoanRouteWithChildren
   '/thanh-toan': typeof ThanhToanRoute
+  '/admin/banners': typeof AdminBannersRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/themes': typeof AdminThemesRoute
   '/admin/users': typeof AdminUsersRoute
   '/san-pham/$': typeof SanPhamSplatRoute
   '/tai-khoan/doi-mat-khau': typeof TaiKhoanDoiMatKhauRoute
@@ -190,12 +204,14 @@ export interface FileRoutesByTo {
   '/gio-hang': typeof GioHangRoute
   '/quen-mat-khau': typeof QuenMatKhauRoute
   '/thanh-toan': typeof ThanhToanRoute
+  '/admin/banners': typeof AdminBannersRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/themes': typeof AdminThemesRoute
   '/admin/users': typeof AdminUsersRoute
   '/san-pham/$': typeof SanPhamSplatRoute
   '/tai-khoan/doi-mat-khau': typeof TaiKhoanDoiMatKhauRoute
@@ -217,12 +233,14 @@ export interface FileRoutesById {
   '/quen-mat-khau': typeof QuenMatKhauRoute
   '/tai-khoan': typeof TaiKhoanRouteWithChildren
   '/thanh-toan': typeof ThanhToanRoute
+  '/admin/banners': typeof AdminBannersRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/themes': typeof AdminThemesRoute
   '/admin/users': typeof AdminUsersRoute
   '/san-pham/$': typeof SanPhamSplatRoute
   '/tai-khoan/doi-mat-khau': typeof TaiKhoanDoiMatKhauRoute
@@ -245,12 +263,14 @@ export interface FileRouteTypes {
     | '/quen-mat-khau'
     | '/tai-khoan'
     | '/thanh-toan'
+    | '/admin/banners'
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
     | '/admin/login'
     | '/admin/orders'
     | '/admin/products'
+    | '/admin/themes'
     | '/admin/users'
     | '/san-pham/$'
     | '/tai-khoan/doi-mat-khau'
@@ -270,12 +290,14 @@ export interface FileRouteTypes {
     | '/gio-hang'
     | '/quen-mat-khau'
     | '/thanh-toan'
+    | '/admin/banners'
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
     | '/admin/login'
     | '/admin/orders'
     | '/admin/products'
+    | '/admin/themes'
     | '/admin/users'
     | '/san-pham/$'
     | '/tai-khoan/doi-mat-khau'
@@ -296,12 +318,14 @@ export interface FileRouteTypes {
     | '/quen-mat-khau'
     | '/tai-khoan'
     | '/thanh-toan'
+    | '/admin/banners'
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
     | '/admin/login'
     | '/admin/orders'
     | '/admin/products'
+    | '/admin/themes'
     | '/admin/users'
     | '/san-pham/$'
     | '/tai-khoan/doi-mat-khau'
@@ -323,12 +347,14 @@ export interface RootRouteChildren {
   QuenMatKhauRoute: typeof QuenMatKhauRoute
   TaiKhoanRoute: typeof TaiKhoanRouteWithChildren
   ThanhToanRoute: typeof ThanhToanRoute
+  AdminBannersRoute: typeof AdminBannersRoute
   AdminBrandsRoute: typeof AdminBrandsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
+  AdminThemesRoute: typeof AdminThemesRoute
   AdminUsersRoute: typeof AdminUsersRoute
   SanPhamSplatRoute: typeof SanPhamSplatRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -407,6 +433,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/banners': {
+      id: '/admin/banners'
+      path: '/admin/banners'
+      fullPath: '/admin/banners'
+      preLoaderRoute: typeof AdminBannersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/brands': {
       id: '/admin/brands'
       path: '/admin/brands'
@@ -447,6 +480,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/products'
       fullPath: '/admin/products'
       preLoaderRoute: typeof AdminProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/themes': {
+      id: '/admin/themes'
+      path: '/admin/themes'
+      fullPath: '/admin/themes'
+      preLoaderRoute: typeof AdminThemesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/users': {
@@ -538,12 +578,14 @@ const rootRouteChildren: RootRouteChildren = {
   QuenMatKhauRoute: QuenMatKhauRoute,
   TaiKhoanRoute: TaiKhoanRouteWithChildren,
   ThanhToanRoute: ThanhToanRoute,
+  AdminBannersRoute: AdminBannersRoute,
   AdminBrandsRoute: AdminBrandsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,
+  AdminThemesRoute: AdminThemesRoute,
   AdminUsersRoute: AdminUsersRoute,
   SanPhamSplatRoute: SanPhamSplatRoute,
   AdminIndexRoute: AdminIndexRoute,

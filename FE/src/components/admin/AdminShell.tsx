@@ -6,6 +6,8 @@ import {
   Package,
   Tags,
   Award,
+  Image as ImageIcon,
+  Snowflake,
   ShoppingCart,
   LogOut,
   Menu,
@@ -22,6 +24,8 @@ const NAV = [
   { to: "/admin/orders", label: "Quản lý đơn hàng", icon: ShoppingCart },
   { to: "/admin/categories", label: "Quản lý danh mục", icon: Tags },
   { to: "/admin/brands", label: "Quản lý thương hiệu", icon: Award },
+  { to: "/admin/banners", label: "Quản lý banner", icon: ImageIcon },
+  { to: "/admin/themes", label: "Chủ đề giao diện", icon: Snowflake },
 ] as const;
 
 export function AdminShell({ children, title }: { children: ReactNode; title: string }) {

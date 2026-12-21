@@ -10,11 +10,15 @@ from app.controllers.account_controller import router as account_router
 from app.controllers.address_controller import router as address_router
 from app.controllers.admin_controller import router as admin_router
 from app.controllers.auth_controller import router as auth_router
+from app.controllers.banner_controller import admin_router as banner_admin_router
+from app.controllers.banner_controller import public_router as banner_public_router
 from app.controllers.brand_controller import router as brand_router
 from app.controllers.category_controller import router as category_router
 from app.controllers.chat_controller import router as chat_router
 from app.controllers.order_controller import router as order_router
 from app.controllers.product_controller import router as product_router
+from app.controllers.theme_controller import admin_router as theme_admin_router
+from app.controllers.theme_controller import public_router as theme_public_router
 from app.controllers.user_controller import router as user_router
 from app.controllers.vnpay_controller import router as vnpay_router
 from app.db import init_db
@@ -48,6 +52,10 @@ app.include_router(vnpay_router)
 app.include_router(account_router)
 app.include_router(address_router)
 app.include_router(chat_router)
+app.include_router(banner_public_router)
+app.include_router(banner_admin_router)
+app.include_router(theme_public_router)
+app.include_router(theme_admin_router)
 
 @app.get("/")
 def health_check():
