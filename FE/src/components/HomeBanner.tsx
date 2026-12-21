@@ -63,7 +63,7 @@ export function HomeBanner() {
     >
       <div className="relative mx-auto max-w-[1600px]">
         {/* Khung giữ chiều cao: cùng tỉ lệ với banner giữa */}
-        <div className="invisible mx-auto aspect-[2/1] w-[88%] md:aspect-[2.8/1] md:w-[74%]" />
+        <div className="invisible mx-auto aspect-[2.8/1] w-[94%] md:w-[74%]" />
 
         {banners.map((b, i) => {
           const d = offsetOf(i);
@@ -80,7 +80,7 @@ export function HomeBanner() {
           return (
             <div
               key={b.id}
-              className="absolute top-0 h-full w-[88%] md:w-[74%]"
+              className="absolute top-0 h-full w-[94%] md:w-[74%]"
               style={{
                 left: "50%",
                 transform: `translateX(calc(-50% + ${d} * (100% + ${GAP}px))) scale(${isCenter ? 1 : 0.94})`,
@@ -122,7 +122,7 @@ export function HomeBanner() {
               type="button"
               onClick={() => go(-1)}
               aria-label="Banner trước"
-              className="absolute left-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-md hover:bg-background md:left-5"
+              className="absolute left-1 top-1/2 z-10 grid h-8 w-8 md:h-10 md:w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-md hover:bg-background md:left-5"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -130,7 +130,7 @@ export function HomeBanner() {
               type="button"
               onClick={() => go(1)}
               aria-label="Banner sau"
-              className="absolute right-2 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-md hover:bg-background md:right-5"
+              className="absolute right-1 top-1/2 z-10 grid h-8 w-8 md:h-10 md:w-10 -translate-y-1/2 place-items-center rounded-full bg-background/90 shadow-md hover:bg-background md:right-5"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
