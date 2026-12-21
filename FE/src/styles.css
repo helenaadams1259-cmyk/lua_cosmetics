@@ -77,3 +77,139 @@
     box-shadow: 0 12px 30px -10px oklch(0.68 0.14 15 / 0.25);
   }
 }
+
+/* ===== Chủ đề theo dịp: Giáng sinh (bật bằng data-theme="christmas" trên <html>) ===== */
+[data-theme="christmas"] {
+  --primary: oklch(0.5 0.19 27);
+  --primary-foreground: oklch(0.99 0 0);
+  --ring: oklch(0.5 0.19 27);
+  --secondary: oklch(0.95 0.04 150);
+  --secondary-foreground: oklch(0.3 0.08 150);
+  --accent: oklch(0.93 0.06 150);
+  --accent-foreground: oklch(0.28 0.08 150);
+  --pink-soft: oklch(0.94 0.04 150);
+  --beige: oklch(0.96 0.02 100);
+  --background: oklch(0.99 0.005 150);
+}
+
+.snowflake {
+  position: absolute;
+  top: -24px;
+  border-radius: 9999px;
+  background: #ffffff;
+  /* viền xám xanh mờ và bóng nhẹ để bông tuyết trắng vẫn nhìn rõ trên nền sáng */
+  box-shadow: 0 0 0 1px rgba(147, 170, 200, 0.5), 0 1px 5px rgba(100, 130, 170, 0.4);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+/* Bông tuyết hình sao 6 cánh (một phần các hạt) */
+.snowflake.star {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-12 -12 24 24' fill='none' stroke='%23ffffff' stroke-width='2.6' stroke-linecap='round'%3E%3Cpath d='M0-10V10M-8.7-5L8.7 5M-8.7 5L8.7-5M0-10l-3 3M0-10l3 3M0 10l-3-3M0 10l3-3'/%3E%3C/svg%3E") no-repeat center / contain;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 0 1.5px rgba(90, 125, 175, 0.85)) drop-shadow(0 1px 3px rgba(100, 130, 170, 0.45));
+  animation-name: snow-fall, snow-spin;
+  animation-timing-function: linear, linear;
+  animation-iteration-count: infinite, infinite;
+}
+
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -5vh, 0); }
+  50% { transform: translate3d(var(--sway, 20px), 55vh, 0); }
+  100% { transform: translate3d(0, 108vh, 0); }
+}
+
+@keyframes snow-spin {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snow-layer { display: none; }
+}
+
+/* Mũ ông già Noel đội lên logo (logo-mark là vòng tròn chữ L ở Header) */
+[data-theme="christmas"] .logo-mark { position: relative; background-color: oklch(0.42 0.11 150); }
+[data-theme="christmas"] .logo-mark::before {
+  content: "";
+  position: absolute;
+  top: -17px;
+  left: -3px;
+  width: 30px;
+  height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 22'%3E%3Cpath d='M4 17 C6 6 14 2 22 5 C20 8 21 12 26 17 Z' fill='%23c0392b'/%3E%3Crect x='2' y='15' width='26' height='5' rx='2.5' fill='%23ffffff' stroke='%23e5e7eb' stroke-width='0.5'/%3E%3Ccircle cx='23' cy='4' r='3.2' fill='%23ffffff' stroke='%23e5e7eb' stroke-width='0.5'/%3E%3C/svg%3E") no-repeat center / contain;
+  transform: rotate(-14deg);
+  pointer-events: none;
+}
+
+/* ===== Giáng sinh: trang trí thêm (giữ vừa phải) ===== */
+
+/* Dải thông báo trên cùng: nền đỏ có chấm tuyết và sọc kẹo rất nhạt */
+[data-theme="christmas"] .notice-strip {
+  background-color: oklch(0.45 0.19 27);
+  background-image:
+    radial-gradient(circle at 12px 10px, rgba(255, 255, 255, 0.35) 1.5px, transparent 2px),
+    radial-gradient(circle at 34px 22px, rgba(255, 255, 255, 0.25) 1px, transparent 1.6px),
+    repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.06) 0 8px, transparent 8px 16px);
+  background-size: 48px 32px, 48px 32px, auto;
+}
+
+/* Dây đèn nhấp nháy ngay dưới thanh menu */
+[data-theme="christmas"] header { border-bottom-color: transparent; box-shadow: none; }
+[data-theme="christmas"] header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 1px);
+  height: 22px;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='22' viewBox='0 0 120 22'%3E%3Cpath d='M0 3 Q15 11 30 3 T60 3 T90 3 T120 3' fill='none' stroke='%238fa398' stroke-opacity='0.7' stroke-width='1'/%3E%3Ccircle cx='15' cy='11' r='4' fill='%23e5484d'/%3E%3Ccircle cx='45' cy='11' r='4' fill='%23f2b01e'/%3E%3Ccircle cx='75' cy='11' r='4' fill='%2334a56f'/%3E%3Ccircle cx='105' cy='11' r='4' fill='%234f8df0'/%3E%3C/svg%3E")
+    repeat-x left top / 120px 22px;
+  animation: xmas-lights 2.2s ease-in-out infinite;
+}
+@keyframes xmas-lights {
+  0%, 100% { filter: brightness(1.08) saturate(1.1); opacity: 1; }
+  50% { filter: brightness(0.8); opacity: 0.78; }
+}
+
+/* Tiêu đề mục: thêm nhành ô rô nhỏ phía trước */
+[data-theme="christmas"] h2.text-2xl::before {
+  content: "";
+  display: inline-block;
+  width: 1.15em;
+  height: 1.15em;
+  margin-right: 0.4em;
+  vertical-align: -0.15em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 12 C6 12 3 7 4 3 C8 3 12 6 12 12 Z' fill='%231f7a4d'/%3E%3Cpath d='M12 12 C18 12 21 7 20 3 C16 3 12 6 12 12 Z' fill='%23269b61'/%3E%3Ccircle cx='10' cy='15' r='2.6' fill='%23d6342f'/%3E%3Ccircle cx='14.2' cy='15.6' r='2.6' fill='%23e5484d'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Thẻ sản phẩm: ruy băng đỏ nhỏ ở góc phải trên, nhành thông ở góc dưới ảnh */
+[data-theme="christmas"] .group.hover-lift { position: relative; }
+[data-theme="christmas"] .group.hover-lift::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 60px;
+  width: 16px;
+  height: 26px;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(180deg, #d6342f, #b4231f);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Quả châu treo hai bên: lắc nhẹ */
+.bauble { animation: bauble-sway 4.5s ease-in-out infinite; }
+@keyframes bauble-sway {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bauble, [data-theme="christmas"] header::after { animation: none; }
+}

@@ -206,3 +206,32 @@ CREATE TABLE IF NOT EXISTS addresses (
     KEY idx_addresses_user (user_id),
     CONSTRAINT fk_addresses_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS banners (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    title VARCHAR(255) NOT NULL,
+    image_url TEXT NULL,
+    image_data MEDIUMBLOB NULL,
+    image_mime VARCHAR(50) NULL,
+    link_url VARCHAR(500) NULL,
+    starts_at DATETIME NULL,
+    ends_at DATETIME NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    is_active TINYINT NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_banners_active (is_active, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS site_themes (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    theme_key VARCHAR(30) NOT NULL,
+    notice_text VARCHAR(255) NULL,
+    notice_link VARCHAR(500) NULL,
+    starts_at DATETIME NULL,
+    ends_at DATETIME NULL,
+    is_active TINYINT NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_site_themes_active (is_active, starts_at, ends_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

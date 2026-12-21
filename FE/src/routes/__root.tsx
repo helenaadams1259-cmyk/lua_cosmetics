@@ -13,6 +13,7 @@ import { CustomerAuthProvider } from "@/lib/customer-auth";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { ChatWidget } from "@/components/ChatWidget";
+import { SeasonalTheme } from "@/components/SeasonalTheme";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
@@ -92,6 +93,7 @@ function RootComponent() {
               <Outlet />
             ) : (
               <div className="flex min-h-screen flex-col">
+                <SeasonalTheme />
                 <Header />
                 <main className="flex-1">
                   <Outlet />
