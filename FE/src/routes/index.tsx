@@ -74,62 +74,85 @@ function Home() {
     <div>
       <HomeBanner />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-pink-soft via-background to-beige">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:px-6 md:py-24">
-          <div className="animate-fade-in">
-            <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
-              <Sparkles className="h-3.5 w-3.5" /> Bộ sưu tập mới 2026
-            </span>
-            <h1 className="mt-4 text-4xl font-bold leading-tight text-foreground md:text-5xl lg:text-6xl">
-              Vẻ đẹp tự nhiên,<br />
-              <span className="text-primary">tỏa sáng mỗi ngày</span>
-            </h1>
-            <p className="mt-4 max-w-md text-base text-muted-foreground">
-              Khám phá bộ sưu tập mỹ phẩm chính hãng, dịu nhẹ và an toàn — được yêu thích bởi hàng ngàn khách hàng Việt.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/san-pham" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition-transform hover:-translate-y-0.5">
-                Mua sắm ngay <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link to="/san-pham" className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-6 py-3 text-sm font-semibold transition-colors hover:bg-secondary">
-                Xem danh mục
-              </Link>
-            </div>
-            <div className="mt-8 flex gap-6 text-sm">
-              <div>
-                <p className="text-2xl font-bold text-foreground">10K+</p>
-                <p className="text-xs text-muted-foreground">Khách hàng</p>
+      {/* Hero mặc định: ẩn khi có chủ đề theo mùa */}
+      <div className="hero-default">
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-gradient-to-br from-pink-soft via-background to-beige">
+          <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 py-16 md:grid-cols-2 md:px-6 md:py-24">
+            <div className="animate-fade-in">
+              <span className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+                <Sparkles className="h-3.5 w-3.5" /> Bộ sưu tập mới 2026
+              </span>
+              <h1 className="mt-4 text-4xl font-bold leading-tight text-foreground md:text-5xl lg:text-6xl">
+                Vẻ đẹp tự nhiên,<br />
+                <span className="text-primary">tỏa sáng mỗi ngày</span>
+              </h1>
+              <p className="mt-4 max-w-md text-base text-muted-foreground">
+                Khám phá bộ sưu tập mỹ phẩm chính hãng, dịu nhẹ và an toàn — được yêu thích bởi hàng ngàn khách hàng Việt.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link to="/san-pham" className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground shadow-lg shadow-primary/30 transition-transform hover:-translate-y-0.5">
+                  Mua sắm ngay <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link to="/san-pham" className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-6 py-3 text-sm font-semibold transition-colors hover:bg-secondary">
+                  Xem danh mục
+                </Link>
               </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">500+</p>
-                <p className="text-xs text-muted-foreground">Sản phẩm</p>
-              </div>
-              <div>
-                <p className="text-2xl font-bold text-foreground">4.9★</p>
-                <p className="text-xs text-muted-foreground">Đánh giá</p>
-              </div>
-            </div>
-          </div>
-          <div className="relative">
-            <img
-              src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80"
-              alt="Bộ sưu tập mỹ phẩm"
-              className="mx-auto aspect-square w-full max-w-md rounded-[2rem] object-cover shadow-2xl"
-            />
-            <div className="absolute -bottom-4 -left-4 hidden rounded-2xl bg-background p-4 shadow-xl md:block">
-              <div className="flex items-center gap-3">
-                <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
-                  <Star className="h-5 w-5 fill-current" />
+              <div className="mt-8 flex gap-6 text-sm">
+                <div>
+                  <p className="text-2xl font-bold text-foreground">10K+</p>
+                  <p className="text-xs text-muted-foreground">Khách hàng</p>
                 </div>
                 <div>
-                  <p className="text-xs text-muted-foreground">Đánh giá trung bình</p>
-                  <p className="text-sm font-bold">4.9 / 5.0</p>
+                  <p className="text-2xl font-bold text-foreground">500+</p>
+                  <p className="text-xs text-muted-foreground">Sản phẩm</p>
+                </div>
+                <div>
+                  <p className="text-2xl font-bold text-foreground">4.9★</p>
+                  <p className="text-xs text-muted-foreground">Đánh giá</p>
+                </div>
+              </div>
+            </div>
+            <div className="relative">
+              <img
+                src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1000&q=80"
+                alt="Bộ sưu tập mỹ phẩm"
+                className="mx-auto aspect-square w-full max-w-md rounded-[2rem] object-cover shadow-2xl"
+              />
+              <div className="absolute -bottom-4 -left-4 hidden rounded-2xl bg-background p-4 shadow-xl md:block">
+                <div className="flex items-center gap-3">
+                  <div className="grid h-10 w-10 place-items-center rounded-full bg-primary/10 text-primary">
+                    <Star className="h-5 w-5 fill-current" />
+                  </div>
+                  <div>
+                    <p className="text-xs text-muted-foreground">Đánh giá trung bình</p>
+                    <p className="text-sm font-bold">4.9 / 5.0</p>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
+        </section>
+      </div>
+
+      {/* Hero theo mùa: chỉ hiện khi chủ đề Giáng sinh đang bật (xem styles.css).
+          Nền trải hết chiều ngang bằng màu hai mép ảnh, mép ảnh mờ dần nên không còn viền. */}
+      <section className="hero-seasonal py-4 md:py-8">
+        <h1 className="sr-only">Lụa Cosmetics: nâng niu vẻ đẹp tự nhiên</h1>
+        <Link
+          to="/san-pham"
+          aria-label="Khám phá bộ sưu tập mỹ phẩm Lụa Cosmetics"
+          className="mx-auto block max-w-7xl"
+        >
+          <img
+            src="/hero-nang-niu.webp"
+            alt="Lụa Cosmetics: nâng niu vẻ đẹp tự nhiên. Ưu đãi đặc biệt tháng 12. Khám phá ngay"
+            width={1680}
+            height={600}
+            className="hero-seasonal-img h-auto w-full"
+            draggable={false}
+          />
+        </Link>
       </section>
 
       {/* Categories */}
