@@ -61,6 +61,15 @@ function Home() {
   const newest =
     state.status === "ready" ? state.data.newest.slice(0, 8).map(adaptApiProduct) : [];
 
+  // Liên kết dạng "/#san-pham-moi" (từ banner): cuộn tới mục sau khi dữ liệu tải xong
+  useEffect(() => {
+    if (state.status !== "ready") return;
+    const id = window.location.hash.replace("#", "");
+    if (!id) return;
+    const t = setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" }), 150);
+    return () => clearTimeout(t);
+  }, [state.status]);
+
   return (
     <div>
       <HomeBanner />
@@ -222,6 +231,7 @@ function Home() {
 
       {/* New Arrivals */}
       <ProductSection
+        anchor="san-pham-moi"
         title="Sản phẩm mới"
         subtitle="Vừa cập bến, đừng bỏ lỡ"
         status={state.status}
@@ -296,7 +306,9 @@ function ProductSection({
   status,
   products,
   emptyLabel,
+  anchor,
 }: {
+  anchor?: string;
   title: string;
   subtitle: string;
   status: State["status"];
@@ -304,7 +316,7 @@ function ProductSection({
   emptyLabel: string;
 }) {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-12 md:px-6">
+    <section id={anchor} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 md:px-6">
       <div className="mb-8 flex items-end justify-between">
         <div>
           <h2 className="text-2xl font-bold md:text-3xl">{title}</h2>

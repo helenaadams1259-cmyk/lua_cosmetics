@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { getAuthToken } from "@/lib/auth-api";
 import { apiErrorMessage } from "@/lib/api-client";
@@ -227,6 +227,8 @@ function BannersPage() {
   );
 }
 
+const chipCls =
+  "rounded-full border border-slate-300 px-2.5 py-1 text-slate-700 hover:bg-slate-100 disabled:opacity-40";
 const inputCls =
   "w-full rounded-lg border border-slate-200 px-3 py-2 text-sm outline-none focus:border-pink-500 focus:ring-2 focus:ring-pink-100";
 
@@ -248,6 +250,11 @@ function BannerFormDialog({
   onSaved: () => void | Promise<void>;
 }) {
   const [submitting, setSubmitting] = useState(false);
+  const linkRef = useRef<HTMLInputElement>(null);
+  const [nameFilter, setNameFilter] = useState("");
+  const setLink = (v: string) => {
+    if (linkRef.current) linkRef.current.value = v;
+  };
   const [source, setSource] = useState<"file" | "url">("file");
   const [urlValue, setUrlValue] = useState("");
   const [img, setImg] = useState<HTMLImageElement | null>(null);
@@ -466,7 +473,30 @@ function BannerFormDialog({
 
             <div>
               <label className="mb-1 block text-sm font-medium text-slate-700">Liên kết khi bấm vào (tùy chọn)</label>
-              <input name="link_url" defaultValue={initial?.link_url ?? ""} placeholder="/san-pham" className={inputCls} />
+              <input ref={linkRef} name="link_url" defaultValue={initial?.link_url ?? ""} placeholder="/san-pham" className={inputCls} />
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">
+                <span className="text-slate-500">Điền nhanh:</span>
+                <button type="button" className={chipCls} onClick={() => setLink("/flash-sale")}>Trang flash sale</button>
+                <button type="button" className={chipCls} onClick={() => setLink("/#san-pham-moi")}>Cuộn tới Sản phẩm mới</button>
+                <button type="button" className={chipCls} onClick={() => setLink("/san-pham")}>Tất cả sản phẩm</button>
+              </div>
+              <div className="mt-2 flex items-center gap-2 text-xs">
+                <span className="text-slate-500">Lọc theo tên:</span>
+                <input
+                  value={nameFilter}
+                  onChange={(e) => setNameFilter(e.target.value)}
+                  placeholder="ví dụ: Hatomugi"
+                  className={inputCls + " !w-44 !py-1"}
+                />
+                <button
+                  type="button"
+                  className={chipCls}
+                  disabled={!nameFilter.trim()}
+                  onClick={() => setLink(`/san-pham?q=${encodeURIComponent(nameFilter.trim())}`)}
+                >
+                  Tạo liên kết
+                </button>
+              </div>
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
