@@ -327,6 +327,32 @@ function BannerFormDialog({
     image.src = url;
   };
 
+  // Nạp lại ảnh đang lưu để chỉnh vị trí / phóng to (ảnh đã lưu là bản đã cắt, nên chỉ cắt thêm được bên trong nó)
+  const onEditCurrent = async () => {
+    if (!initial?.image_url) return;
+    try {
+      const res = await fetch(initial.image_url, { cache: "reload" });
+      if (!res.ok) throw new Error(String(res.status));
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const image = new Image();
+      image.onload = () => {
+        URL.revokeObjectURL(url);
+        setImg(image);
+        setFx(50);
+        setFy(50);
+        setZoom(1);
+      };
+      image.onerror = () => {
+        URL.revokeObjectURL(url);
+        toast.error("Không đọc được ảnh hiện tại.");
+      };
+      image.src = url;
+    } catch {
+      toast.error("Không tải được ảnh hiện tại để chỉnh. Hãy chọn lại ảnh gốc từ máy.");
+    }
+  };
+
   const lowRes = geometry ? geometry.vw < 1100 : false;
   const urlRatio = urlSize ? urlSize.w / urlSize.h : null;
   const urlOk = urlSize !== null && urlRatio !== null && urlRatio >= 2.5 && urlRatio <= 3.1 && urlSize.w >= 1000;
@@ -435,6 +461,12 @@ function BannerFormDialog({
                     <div>
                       <p className="mb-1 text-xs text-slate-500">Ảnh hiện tại (chọn ảnh mới nếu muốn thay):</p>
                       <img src={initial.image_url} alt="" className="aspect-[2.8/1] w-full rounded-lg border border-slate-200 object-cover" />
+                      <button type="button" onClick={onEditCurrent} className="mt-2 rounded-full border border-slate-300 px-3 py-1 text-xs text-slate-700 hover:bg-slate-100">
+                        Chỉnh vị trí / phóng to ảnh này
+                      </button>
+                      <p className="mt-1 text-xs text-slate-500">
+                        Ảnh đã lưu là bản đã cắt nên chỉ phóng to và dời trong khung hiện có. Muốn đổi khung rộng hơn, hãy chọn lại ảnh gốc từ máy.
+                      </p>
                     </div>
                   )}
                 </div>
