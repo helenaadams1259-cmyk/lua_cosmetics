@@ -17,8 +17,8 @@ class FixedListRepository:
 class BulkProductImportTests(unittest.TestCase):
     def test_parse_products_from_csv(self):
         payload = (
-            "category_id,name,slug,price,images\n"
-            "1,Test Product,test-product,100000,img1.jpg;img2.jpg\n"
+            "category_id,name,slug,price,image_urls\n"
+            "1,Test Product,test-product,100000,img1.jpg|img2.jpg\n"
         ).encode("utf-8")
 
         result = parse_products_from_csv_bytes(payload, "products.csv")
@@ -60,10 +60,10 @@ class BulkImportTemplateTests(unittest.TestCase):
             "https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=800&q=80",
         ])
 
-    def test_images_column_is_supported_in_csv(self):
+    def test_image_urls_column_is_supported_in_csv(self):
         payload = (
-            "name,slug,category_id,brand_id,price,images\n"
-            "Test Product,test-product,1,1,100000,https://a.com/img1.jpg|https://a.com/img2.jpg\n"
+            "name,slug,category_id,brand_id,price,image_urls,featured,best_seller,new_product\n"
+            "Test Product,test-product,1,1,100000,https://a.com/img1.jpg|https://a.com/img2.jpg,1,1,0\n"
         ).encode("utf-8")
 
         result = parse_products_from_csv_bytes(payload, "products.csv")
