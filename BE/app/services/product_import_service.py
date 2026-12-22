@@ -90,7 +90,14 @@ def parse_products_from_csv_bytes(
     category_repo = category_repo or CategoryRepository()
     brand_repo = brand_repo or BrandRepository()
     category_lookup = _build_lookup(category_repo.list())
-    brand_lookup = _build_lookup(brand_repo.list())
+    brand_items = brand_repo.list()
+    brand_lookup = _build_lookup(brand_items)
+    # Tra thương hiệu theo tên (không phân biệt hoa/thường) cho cột tùy chọn brand_name
+    brand_by_name = {
+        str(item.get("name", "")).strip().casefold(): int(item["id"])
+        for item in brand_items
+        if item.get("id") is not None and item.get("name")
+    }
 
     products: List[Dict[str, Any]] = []
     errors: List[Dict[str, Any]] = []
@@ -134,6 +141,16 @@ def parse_products_from_csv_bytes(
                     row_errors.append(f"brand_id {brand_id} does not exist")
                 else:
                     product_payload["brand_id"] = brand_id
+
+        # Cột tùy chọn brand_name: dùng khi brand_id để trống.
+        # Thương hiệu đã có thì gán id; chưa có thì giữ tên để bước lưu tự tạo.
+        brand_name = _clean_value(row.get("brand_name"))
+        if brand_name and "brand_id" not in product_payload and not brand_id_text:
+            known_id = brand_by_name.get(brand_name.casefold())
+            if known_id is not None:
+                product_payload["brand_id"] = known_id
+            else:
+                product_payload["_brand_name"] = brand_name
 
         if name:
             product_payload["name"] = name
@@ -226,6 +243,7 @@ def build_bulk_import_template() -> str:
         "best_seller",
         "new_product",
     ]
+    # Cột tùy chọn "brand_name" không nằm trong mẫu: bộ nhập vẫn nhận nếu có.
     sample_row = {
         "name": "Hydrating Facial Cleanser",
         "slug": "hydrating-facial-cleanser",
