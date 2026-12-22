@@ -1,8 +1,9 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, useEffect, useRef } from "react";
 import { toast } from "sonner";
 import { useCart } from "@/lib/cart";
+import { FLASH_QUERY_KEY } from "@/lib/flash-sale";
 import { formatVND } from "@/lib/format";
 import { PROVINCES } from "@/lib/vn-address";
 import { createOrder, vnpayCallbackUrl, type CreateOrderPayload } from "@/lib/orders-api";
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/thanh-toan")({
 });
 
 function Checkout() {
+  const queryClient = useQueryClient();
   const { detailed, subtotal, clear, hasStockIssue, totalItems } = useCart();
   const navigate = useNavigate();
   const { user, refresh } = useCustomerAuth();
@@ -170,6 +172,7 @@ function Checkout() {
     }
 
     clear();
+    queryClient.invalidateQueries({ queryKey: FLASH_QUERY_KEY });
     if (user) refresh();
     await navigate({ to: "/dat-hang-thanh-cong" });
   };
