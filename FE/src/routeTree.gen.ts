@@ -20,6 +20,7 @@ import { Route as TaiKhoanRouteImport } from './routes/tai-khoan'
 import { Route as ThanhToanRouteImport } from './routes/thanh-toan'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminBannersRouteImport } from './routes/admin.banners'
+import { Route as AdminBaoCaoRouteImport } from './routes/admin.bao-cao'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
@@ -89,6 +90,11 @@ const AdminIndexRoute = AdminIndexRouteImport.update({
 const AdminBannersRoute = AdminBannersRouteImport.update({
   id: '/admin/banners',
   path: '/admin/banners',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminBaoCaoRoute = AdminBaoCaoRouteImport.update({
+  id: '/admin/bao-cao',
+  path: '/admin/bao-cao',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminBrandsRoute = AdminBrandsRouteImport.update({
@@ -178,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/tai-khoan': typeof TaiKhoanRouteWithChildren
   '/thanh-toan': typeof ThanhToanRoute
   '/admin/banners': typeof AdminBannersRoute
+  '/admin/bao-cao': typeof AdminBaoCaoRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/quen-mat-khau': typeof QuenMatKhauRoute
   '/thanh-toan': typeof ThanhToanRoute
   '/admin/banners': typeof AdminBannersRoute
+  '/admin/bao-cao': typeof AdminBaoCaoRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -234,6 +242,7 @@ export interface FileRoutesById {
   '/tai-khoan': typeof TaiKhoanRouteWithChildren
   '/thanh-toan': typeof ThanhToanRoute
   '/admin/banners': typeof AdminBannersRoute
+  '/admin/bao-cao': typeof AdminBaoCaoRoute
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
@@ -264,6 +273,7 @@ export interface FileRouteTypes {
     | '/tai-khoan'
     | '/thanh-toan'
     | '/admin/banners'
+    | '/admin/bao-cao'
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
@@ -291,6 +301,7 @@ export interface FileRouteTypes {
     | '/quen-mat-khau'
     | '/thanh-toan'
     | '/admin/banners'
+    | '/admin/bao-cao'
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
@@ -319,6 +330,7 @@ export interface FileRouteTypes {
     | '/tai-khoan'
     | '/thanh-toan'
     | '/admin/banners'
+    | '/admin/bao-cao'
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
@@ -348,6 +360,7 @@ export interface RootRouteChildren {
   TaiKhoanRoute: typeof TaiKhoanRouteWithChildren
   ThanhToanRoute: typeof ThanhToanRoute
   AdminBannersRoute: typeof AdminBannersRoute
+  AdminBaoCaoRoute: typeof AdminBaoCaoRoute
   AdminBrandsRoute: typeof AdminBrandsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
@@ -438,6 +451,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/banners'
       fullPath: '/admin/banners'
       preLoaderRoute: typeof AdminBannersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/bao-cao': {
+      id: '/admin/bao-cao'
+      path: '/admin/bao-cao'
+      fullPath: '/admin/bao-cao'
+      preLoaderRoute: typeof AdminBaoCaoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/brands': {
@@ -579,6 +599,7 @@ const rootRouteChildren: RootRouteChildren = {
   TaiKhoanRoute: TaiKhoanRouteWithChildren,
   ThanhToanRoute: ThanhToanRoute,
   AdminBannersRoute: AdminBannersRoute,
+  AdminBaoCaoRoute: AdminBaoCaoRoute,
   AdminBrandsRoute: AdminBrandsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
