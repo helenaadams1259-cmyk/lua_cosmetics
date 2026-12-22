@@ -17,6 +17,7 @@ from app.controllers.category_controller import router as category_router
 from app.controllers.chat_controller import router as chat_router
 from app.controllers.order_controller import router as order_router
 from app.controllers.product_controller import router as product_router
+from app.controllers.report_controller import router as report_router
 from app.controllers.theme_controller import admin_router as theme_admin_router
 from app.controllers.theme_controller import public_router as theme_public_router
 from app.controllers.user_controller import router as user_router
@@ -56,6 +57,7 @@ app.include_router(banner_public_router)
 app.include_router(banner_admin_router)
 app.include_router(theme_public_router)
 app.include_router(theme_admin_router)
+app.include_router(report_router)
 
 @app.get("/")
 def health_check():
