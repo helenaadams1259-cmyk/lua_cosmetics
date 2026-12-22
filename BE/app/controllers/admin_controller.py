@@ -125,10 +125,19 @@ def create_products_bulk_csv(file: UploadFile = File(...)):
         raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     created_products: List[ProductRead] = []
+    # Thương hiệu chưa có trong hệ thống (từ cột brand_name) được tạo một lần rồi dùng lại
+    new_brand_ids = {}
     for item in import_result["products"]:
         row_number = item["row_number"]
         product_data = item["product"]
+        pending_brand = product_data.pop("_brand_name", None)
         try:
+            if pending_brand:
+                key = pending_brand.casefold()
+                if key not in new_brand_ids:
+                    created_brand = brand_repo.add({"name": pending_brand, "description": pending_brand})
+                    new_brand_ids[key] = created_brand["id"]
+                product_data["brand_id"] = new_brand_ids[key]
             created_products.append(product_service.create(product_data))
         except Exception as exc:
             import_result["errors"].append({"row_number": row_number, "message": f"insert failed: {exc}"})
@@ -136,7 +145,7 @@ def create_products_bulk_csv(file: UploadFile = File(...)):
 
     return {
         "total_rows": import_result["total_rows"],
-        "imported_rows": import_result["imported_rows"],
+        "imported_rows": len(created_products),
         "failed_rows": import_result["failed_rows"],
         "errors": import_result["errors"],
         "products": created_products,

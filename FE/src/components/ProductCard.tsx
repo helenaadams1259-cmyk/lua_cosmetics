@@ -14,7 +14,7 @@ export function ProductCard({ product }: { product: Product }) {
   const lowStock = !outOfStock && stock <= 5;
 
   return (
-    <div className="group hover-lift flex flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+    <div className="group hover-lift flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
       <Link
         to="/san-pham/$"
         params={{ _splat: splat }}
@@ -29,27 +29,27 @@ export function ProductCard({ product }: { product: Product }) {
           }`}
         />
         {discount > 0 && !outOfStock && (
-          <span className="absolute left-3 top-3 rounded-full bg-primary px-2.5 py-1 text-xs font-semibold text-primary-foreground">
+          <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs text-primary-foreground">
             -{discount}%
           </span>
         )}
         {product.newArrival && !outOfStock && (
-          <span className="absolute right-3 top-3 rounded-full bg-accent px-2.5 py-1 text-xs font-semibold text-accent-foreground">
+          <span className="absolute right-2 top-2 rounded-full bg-accent px-2 py-0.5 text-[11px] font-semibold sm:right-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs text-accent-foreground">
             Mới
           </span>
         )}
         {outOfStock && (
-          <span className="absolute left-3 top-3 rounded-full bg-destructive px-2.5 py-1 text-xs font-semibold text-destructive-foreground">
+          <span className="absolute left-2 top-2 rounded-full bg-destructive px-2 py-0.5 text-[11px] font-semibold sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs text-destructive-foreground">
             Hết hàng
           </span>
         )}
       </Link>
-      <div className="flex flex-1 flex-col p-4">
+      <div className="flex min-w-0 flex-1 flex-col p-3 sm:p-4">
         {product.category && <p className="text-xs text-muted-foreground">{product.category}</p>}
         <Link
           to="/san-pham/$"
           params={{ _splat: splat }}
-          className="mt-1 line-clamp-2 min-h-[2.75rem] text-sm font-medium text-foreground hover:text-primary"
+          className="mt-1 line-clamp-2 h-[2.7em] break-words text-sm font-medium leading-[1.35] text-foreground hover:text-primary"
         >
           {product.name}
         </Link>
@@ -58,10 +58,10 @@ export function ProductCard({ product }: { product: Product }) {
           <span>{product.rating.toFixed(1)}</span>
           <span className="ml-1">({product.reviewCount})</span>
         </div>
-        <div className="mt-2 flex items-baseline gap-2">
-          <span className="text-base font-bold text-primary">{formatVND(product.price)}</span>
+        <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0">
+          <span className="whitespace-nowrap text-[15px] font-bold text-primary sm:text-base">{formatVND(product.price)}</span>
           {product.oldPrice && (
-            <span className="text-xs text-muted-foreground line-through">{formatVND(product.oldPrice)}</span>
+            <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(product.oldPrice)}</span>
           )}
         </div>
         <p
@@ -79,9 +79,10 @@ export function ProductCard({ product }: { product: Product }) {
           <Link
             to="/san-pham/$"
             params={{ _splat: splat }}
-            className="flex flex-1 items-center justify-center gap-1 rounded-lg border border-border px-3 py-2 text-xs font-medium transition-colors hover:bg-secondary"
+            aria-label="Xem chi tiết"
+            className="flex shrink-0 items-center justify-center gap-1 rounded-lg border border-border px-2.5 py-2 text-xs font-medium transition-colors hover:bg-secondary sm:flex-1 sm:px-3"
           >
-            <Eye className="h-3.5 w-3.5" /> Xem
+            <Eye className="h-4 w-4 sm:h-3.5 sm:w-3.5" /> <span className="hidden sm:inline">Xem</span>
           </Link>
           <button
             disabled={outOfStock}
@@ -97,9 +98,9 @@ export function ProductCard({ product }: { product: Product }) {
               });
               if (!outOfStock) toast.success("Đã thêm vào giỏ hàng");
             }}
-            className="flex flex-1 items-center justify-center gap-1 rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2 py-2 text-xs font-medium text-primary-foreground sm:px-3 transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <ShoppingBag className="h-3.5 w-3.5" /> {outOfStock ? "Hết" : "Thêm"}
+            <ShoppingBag className="hidden h-3.5 w-3.5 shrink-0 sm:block" /> {outOfStock ? "Hết" : "Thêm"}
           </button>
         </div>
       </div>
