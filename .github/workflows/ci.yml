@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend - pytest va do phu
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      MYSQL_HOST: 127.0.0.1
+      MYSQL_PORT: "3306"
+      MYSQL_USER: root
+      MYSQL_PASSWORD: root
+      MYSQL_SSL: "false"
+      JWT_SECRET: khoa-chi-dung-cho-ci
+    defaults:
+      run:
+        working-directory: BE
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: BE/requirements.txt
+      - name: Cai thu vien
+        run: |
+          pip install -r requirements.txt
+          pip install pytest pytest-cov httpx
+      - name: Chay kiem thu va do do phu
+        run: python -m pytest tests -q --cov=app --cov-report=term-missing --cov-report=xml
+      - name: Luu bao cao do phu
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: BE/coverage.xml
+
+  frontend:
+    name: Frontend - kiem tra kieu va build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: FE
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: FE/package-lock.json
+      - name: Cai thu vien
+        run: npm ci
+      - name: Kiem tra kieu TypeScript
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+      - name: ESLint (chi bao cao, chua chan)
+        run: npm run lint
+        continue-on-error: true
