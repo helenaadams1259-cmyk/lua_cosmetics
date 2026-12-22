@@ -199,14 +199,20 @@ def admin_stats():
 
 @router.put("/orders/{order_id}", response_model=OrderRead, dependencies=[Depends(require_admin)])
 def update_order(order_id: int, order_in: OrderUpdate):
-    order = order_repo.update_order(order_id, order_in.dict(exclude_unset=True))
+    try:
+        order = order_repo.update_order(order_id, order_in.dict(exclude_unset=True))
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order
 
 @router.put("/orders/{order_id}/status", response_model=OrderRead, dependencies=[Depends(require_admin)])
 def update_order_status(order_id: int, status_in: OrderStatusUpdate):
-    order = order_repo.update_status(order_id, status_in.status)
+    try:
+        order = order_repo.update_status(order_id, status_in.status)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     if not order:
         raise HTTPException(status_code=404, detail="Order not found")
     return order

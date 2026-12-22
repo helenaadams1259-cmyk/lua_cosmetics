@@ -213,6 +213,7 @@ def init_db() -> None:
                 cursor.execute(statement)
             _ensure_column(cursor, "order_items", "flash_sale_id", "INT NULL")
             _ensure_column(cursor, "order_items", "original_price", "INT NULL")
+            _ensure_column(cursor, "products", "low_stock_threshold", "INT NOT NULL DEFAULT 10")
             _rename_column(cursor, "flash_sale_products", "limit_per_order", "limit_per_customer", "INT NOT NULL DEFAULT 0")
         connection.commit()
     finally:

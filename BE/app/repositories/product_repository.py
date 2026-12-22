@@ -1,6 +1,7 @@
 import json
 
 from app.repositories.base_repository import BaseRepository
+from app.repositories.inventory_repository import record_movement
 
 
 class ProductRepository(BaseRepository):
@@ -50,10 +51,25 @@ class ProductRepository(BaseRepository):
         return decoded
 
     def add(self, data: dict) -> dict:
-        return self._decode_entity(super().add(self._encode_data(data)))
+        created = super().add(self._encode_data(data))
+        initial = int(created.get("stock") or 0)
+        if initial > 0:
+            record_movement(self._conn.cursor(), created["id"], initial, "initial", "Nhập ban đầu khi tạo sản phẩm")
+        return self._decode_entity(created)
 
     def update(self, entity_id: int, data: dict) -> dict:
-        return self._decode_entity(super().update(entity_id, self._encode_data(data)))
+        old_stock = None
+        if data and data.get("stock") is not None:
+            current = super().get(entity_id)
+            old_stock = int(current.get("stock") or 0) if current else None
+        updated = super().update(entity_id, self._encode_data(data))
+        if old_stock is not None and updated:
+            diff = int(updated.get("stock") or 0) - old_stock
+            if diff:
+                record_movement(
+                    self._conn.cursor(), entity_id, diff, "adjust", "Sửa tồn trực tiếp ở trang quản lý sản phẩm hoặc nhập CSV"
+                )
+        return self._decode_entity(updated)
 
     def get(self, entity_id: int) -> dict:
         entity = super().get(entity_id)

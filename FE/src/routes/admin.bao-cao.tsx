@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { AdminShell } from "@/components/admin/AdminShell";
+import { ReportCharts } from "@/components/admin/ReportCharts";
 import { apiErrorMessage } from "@/lib/api-client";
 import { formatVND } from "@/lib/format";
 import {
@@ -118,6 +119,7 @@ function ReportPage() {
           aside, header { display: none !important; }
           body, #root { background: #fff !important; }
           main { padding: 12mm !important; overflow: visible !important; }
+          * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
           @page { size: A4 landscape; margin: 0; } /* margin 0 để trình duyệt không in địa chỉ trang và số trang */
         }
       `}</style>
@@ -181,6 +183,8 @@ function ReportPage() {
             <Summary label="Đơn hoàn tất" value={`${t.orders_completed} / ${t.orders_total}`} />
             <Summary label="Đã hoàn tiền" value={formatVND(t.refunded)} />
           </div>
+
+          <ReportCharts rows={report.rows} period={report.period} />
 
           {report.rows.length === 0 ? (
             <p className="py-8 text-center text-sm text-slate-500">Không có đơn hàng nào trong khoảng thời gian này.</p>

@@ -2,6 +2,7 @@ from typing import Callable, Dict, List, Optional
 
 from app.db import UNLIMITED_ROWS, get_connection
 from app.repositories.flash_sale_repository import adjust_flash_for_order, claim_flash_price
+from app.repositories.inventory_repository import record_movement, sync_stock_for_order
 
 ORDER_UPDATABLE_FIELDS = [
     "customer_name",
@@ -187,6 +188,13 @@ class OrderRepository:
                     ),
                 )
 
+            sold_by_product: Dict[int, int] = {}
+            for item in order_items:
+                pid = int(item["product_id"])
+                sold_by_product[pid] = sold_by_product.get(pid, 0) + int(item["quantity"])
+            for pid in sorted(sold_by_product):
+                record_movement(cursor, pid, -sold_by_product[pid], "sale", f"Bán hàng - đơn #{order_id}", order_id)
+
             if payment_method == "vnpay" and vnpay_txn_ref:
                 cursor.execute(
                     "INSERT INTO payment_transactions (order_id, txn_ref, amount, status) VALUES (%s, %s, %s, 'pending')",
@@ -356,12 +364,13 @@ class OrderRepository:
         return self.get_order(order_id)
 
     def _sync_flash_on_status(self, cursor, order_id: int, new_status: str) -> None:
-        """Hủy đơn thì trả suất flash sale, mở lại đơn đã hủy thì lấy lại suất."""
+        """Hủy đơn thì hoàn kho và trả suất flash sale, mở lại đơn đã hủy thì trừ kho và lấy lại suất."""
         cursor.execute("SELECT status FROM orders WHERE id = %s", (order_id,))
         row = cursor.fetchone()
         if not row:
             return
         old_status = row["status"]
+        sync_stock_for_order(cursor, order_id, old_status, new_status)
         if new_status == "cancelled" and old_status != "cancelled":
             adjust_flash_for_order(cursor, order_id, -1)
         elif old_status == "cancelled" and new_status != "cancelled":
