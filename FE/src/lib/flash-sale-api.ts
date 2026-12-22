@@ -6,6 +6,8 @@ export type FlashItem = {
   slug: string;
   image: string;
   original_price: number;
+  /** Giá niêm yết gạch ngang của sản phẩm (nếu có). */
+  list_price?: number | null;
   sale_price: number;
   sold: number;
   remaining: number;

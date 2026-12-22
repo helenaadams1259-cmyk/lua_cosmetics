@@ -108,7 +108,7 @@ class FlashSaleRepository(BaseRepository):
         cursor.execute(
             f"""
             SELECT fsp.flash_sale_id, fsp.product_id, fsp.sale_price, fsp.quota, fsp.sold, fsp.limit_per_customer,
-                   p.name, p.slug, p.price AS original_price, p.stock, p.images
+                   p.name, p.slug, p.price AS original_price, p.original_price AS list_price, p.stock, p.images
             FROM flash_sale_products fsp
             JOIN products p ON p.id = fsp.product_id
             WHERE fsp.flash_sale_id IN ({marks})
@@ -127,6 +127,8 @@ class FlashSaleRepository(BaseRepository):
                     "slug": r["slug"],
                     "image": _first_image(r["images"]),
                     "original_price": int(r["original_price"]),
+                    # Giá niêm yết gạch ngang của sản phẩm (nếu có), chỉ để hiển thị
+                    "list_price": int(r["list_price"]) if r["list_price"] and int(r["list_price"]) > int(r["original_price"]) else None,
                     "sale_price": int(r["sale_price"]),
                     "quota": quota,
                     "sold": sold,

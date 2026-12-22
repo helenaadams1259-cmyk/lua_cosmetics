@@ -34,7 +34,7 @@ function FlashCard({ item, loggedIn }: { item: FlashItem; loggedIn: boolean }) {
   const total = item.sold + item.remaining;
   const percent = total > 0 ? Math.min(100, Math.round((item.sold / total) * 100)) : 100;
   const soldOut = !item.available;
-  const off = discountPercent(item.sale_price, item.original_price);
+  const off = used ? (item.list_price ? discountPercent(item.original_price, item.list_price) : 0) : discountPercent(item.sale_price, item.original_price);
   const splat = `${item.slug}-${item.product_id}.html`;
   return (
     <div className="hover-lift flex min-w-0 flex-col overflow-hidden rounded-2xl bg-card shadow-sm">
@@ -43,13 +43,16 @@ function FlashCard({ item, loggedIn }: { item: FlashItem; loggedIn: boolean }) {
           src={item.image || PLACEHOLDER_PRODUCT_IMAGE}
           alt={item.name}
           loading="lazy"
-          className={`h-full w-full object-cover ${soldOut ? "opacity-60 grayscale" : ""}`}
+          className={`h-full w-full object-cover ${soldOut || used ? "opacity-60 grayscale" : ""}`}
         />
         {off > 0 && (
           <span className="absolute left-2 top-2 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">-{off}%</span>
         )}
         {soldOut && (
           <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-xs font-semibold text-white">Đã hết suất</span>
+        )}
+        {used && !soldOut && (
+          <span className="absolute inset-x-0 bottom-0 bg-black/60 py-1 text-center text-xs font-semibold text-white">Bạn đã hết lượt</span>
         )}
       </Link>
       <div className="flex min-w-0 flex-1 flex-col p-3">
@@ -61,8 +64,19 @@ function FlashCard({ item, loggedIn }: { item: FlashItem; loggedIn: boolean }) {
           {item.name}
         </Link>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <span className="whitespace-nowrap text-base font-bold text-red-600">{formatVND(item.sale_price)}</span>
-          <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(item.original_price)}</span>
+          {used ? (
+            <>
+              <span className="whitespace-nowrap text-base font-bold text-primary">{formatVND(item.original_price)}</span>
+              {item.list_price ? (
+                <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(item.list_price)}</span>
+              ) : null}
+            </>
+          ) : (
+            <>
+              <span className="whitespace-nowrap text-base font-bold text-red-600">{formatVND(item.sale_price)}</span>
+              <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(item.original_price)}</span>
+            </>
+          )}
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary" role="progressbar" aria-valuenow={percent} aria-valuemin={0} aria-valuemax={100}>
           <div className="h-full rounded-full bg-gradient-to-r from-orange-500 to-red-500" style={{ width: `${percent}%` }} />
@@ -74,9 +88,6 @@ function FlashCard({ item, loggedIn }: { item: FlashItem; loggedIn: boolean }) {
           <p className="text-[11px] text-muted-foreground">Tối đa {item.limit_per_customer} sản phẩm mỗi khách</p>
         )}
         <div className="flex-1" />
-        {used && !soldOut && (
-          <p className="mt-3 text-center text-[11px] font-semibold text-muted-foreground">Bạn đã dùng suất flash của sản phẩm này</p>
-        )}
         {!loggedIn && !soldOut && (
           <Link to="/dang-nhap" className="mt-3 block text-center text-[11px] font-semibold text-red-600 underline">
             Đăng nhập để mua giá flash
@@ -99,7 +110,7 @@ function FlashCard({ item, loggedIn }: { item: FlashItem; loggedIn: boolean }) {
             );
             if (ok) toast.success("Đã thêm vào giỏ hàng");
           }}
-          className={`${loggedIn && !used ? "mt-3" : "mt-1.5"} flex items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50`}
+          className={`${loggedIn ? "mt-3" : "mt-1.5"} flex items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-red-600 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50`}
         >
           <ShoppingBag className="hidden h-3.5 w-3.5 sm:block" /> {soldOut ? "Hết suất" : loggedIn && !used ? "Mua ngay giá sốc" : "Thêm vào giỏ (giá thường)"}
         </button>
