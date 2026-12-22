@@ -9,7 +9,7 @@ export const Route = createFileRoute("/gio-hang")({
 });
 
 function Cart() {
-  const { detailed, setQty, remove, clear, subtotal, hasStockIssue } = useCart();
+  const { detailed, setQty, remove, clear, subtotal, hasStockIssue, totalItems } = useCart();
 
 
   if (detailed.length === 0) {
@@ -32,7 +32,7 @@ function Cart() {
       <h1 className="mb-6 text-3xl font-bold">Giỏ hàng của bạn</h1>
       <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
         <div className="space-y-3">
-          {detailed.map(({ product, quantity, subtotal }) => {
+          {detailed.map(({ product, quantity, subtotal, flashQty, normalQty, flashPrice, normalPrice }) => {
             const stock = typeof product.stock === "number" ? product.stock : Infinity;
             const exceeds = quantity > stock;
             const outOfStock = stock <= 0;
@@ -48,9 +48,15 @@ function Cart() {
                   {product.name}
                 </Link>
                 <p className="mt-1 text-xs text-muted-foreground">{product.category}</p>
-                <p className="mt-1 text-sm font-semibold text-primary sm:hidden">{formatVND(product.price)}</p>
+                {flashQty > 0 && (
+                  <p className="mt-1 text-xs font-medium text-primary">
+                    ⚡ {flashQty} sản phẩm giá flash {formatVND(flashPrice)}
+                    {normalQty > 0 ? ` · ${normalQty} sản phẩm giá thường ${formatVND(normalPrice)}` : ""}
+                  </p>
+                )}
+                <p className="mt-1 text-sm font-semibold text-primary sm:hidden">{formatVND(normalQty > 0 ? normalPrice : product.price)}</p>
               </div>
-              <p className="hidden text-sm font-semibold text-primary sm:block">{formatVND(product.price)}</p>
+              <p className="hidden text-sm font-semibold text-primary sm:block">{formatVND(normalQty > 0 ? normalPrice : product.price)}</p>
               <div className="col-span-3 flex items-center justify-between gap-3 sm:col-span-1">
                 <div className="flex items-center rounded-full border border-border">
                   <button onClick={() => setQty(product.id, quantity - 1)} className="grid h-8 w-8 place-items-center hover:bg-secondary rounded-l-full">
@@ -90,6 +96,10 @@ function Cart() {
         <aside className="h-fit rounded-2xl border border-border bg-card p-6">
           <h2 className="text-lg font-bold">Tóm tắt đơn hàng</h2>
           <div className="mt-4 space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">Số lượng</span>
+              <span className="font-semibold">{totalItems} sản phẩm</span>
+            </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Tạm tính</span>
               <span className="font-semibold">{formatVND(subtotal)}</span>

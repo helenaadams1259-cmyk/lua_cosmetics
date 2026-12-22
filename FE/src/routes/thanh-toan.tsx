@@ -21,7 +21,7 @@ export const Route = createFileRoute("/thanh-toan")({
 });
 
 function Checkout() {
-  const { detailed, subtotal, clear, hasStockIssue } = useCart();
+  const { detailed, subtotal, clear, hasStockIssue, totalItems } = useCart();
   const navigate = useNavigate();
   const { user, refresh } = useCustomerAuth();
   const prefilledUserId = useRef<number | null>(null);
@@ -142,7 +142,7 @@ function Checkout() {
         product_id: Number(d.product.id),
         product_name: d.product.name,
         product_image: d.product.image,
-        product_price: d.product.price,
+        product_price: d.normalPrice,
         quantity: d.quantity,
         subtotal: d.subtotal,
       })),
@@ -360,16 +360,23 @@ function Checkout() {
               <div key={d.product.id} className="flex gap-3">
                 <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-muted">
                   <img src={d.product.image} alt="" className="h-full w-full object-cover" />
-                  <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[10px] font-bold text-primary-foreground">{d.quantity}</span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="line-clamp-2 text-xs">{d.product.name}</p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">Số lượng: <span className="font-medium text-foreground">{d.quantity}</span></p>
+                  {d.flashQty > 0 && (
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      ⚡ {d.flashQty} × {formatVND(d.flashPrice)}
+                      {d.normalQty > 0 ? ` · ${d.normalQty} × ${formatVND(d.normalPrice)}` : ""}
+                    </p>
+                  )}
                   <p className="mt-1 text-xs font-semibold text-primary">{formatVND(d.subtotal)}</p>
                 </div>
               </div>
             ))}
           </div>
           <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
+            <div className="flex justify-between"><span className="text-muted-foreground">Số lượng</span><span className="font-medium">{totalItems} sản phẩm</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Tạm tính</span><span>{formatVND(subtotal)}</span></div>
             {discount && discountAmount > 0 && (
               <div data-testid="membership-discount" className="flex justify-between text-green-700">

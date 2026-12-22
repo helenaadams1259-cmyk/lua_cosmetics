@@ -14,7 +14,7 @@ PERIOD_EXPR = {
 _INT_FIELDS = (
     "orders_total", "orders_completed", "orders_cancelled",
     "goods", "discount", "shipping", "revenue",
-    "cash_vnpay", "cash_cod", "refunded",
+    "cash_vnpay", "cash_cod", "refunded", "flash_units", "flash_revenue",
 )
 
 
@@ -67,5 +67,27 @@ class ReportRepository(BaseRepository):
             ORDER BY MIN(created_at)
         """
         cursor = self._conn.cursor()
-        cursor.execute(sql, (date_from, date_to + timedelta(days=1)))
-        return [shape_row(r) for r in cursor.fetchall()]
+        end = date_to + timedelta(days=1)
+        cursor.execute(sql, (date_from, end))
+        rows = cursor.fetchall()
+
+        # Hàng bán theo flash sale trong các đơn đã hoàn tất, cùng cách gom kỳ với bảng chính
+        cursor.execute(
+            f"""
+            SELECT {expr} AS period,
+                   SUM(oi.quantity) AS flash_units,
+                   SUM(oi.subtotal) AS flash_revenue
+            FROM orders
+            JOIN order_items oi ON oi.order_id = orders.id
+            WHERE oi.flash_sale_id IS NOT NULL AND orders.status = 'completed'
+              AND orders.created_at >= %s AND orders.created_at < %s
+            GROUP BY period
+            """,
+            (date_from, end),
+        )
+        flash = {str(r["period"]): r for r in cursor.fetchall()}
+        for r in rows:
+            f = flash.get(str(r["period"]), {})
+            r["flash_units"] = f.get("flash_units") or 0
+            r["flash_revenue"] = f.get("flash_revenue") or 0
+        return [shape_row(r) for r in rows]

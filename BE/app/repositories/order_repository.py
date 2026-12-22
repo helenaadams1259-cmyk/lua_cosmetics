@@ -1,6 +1,7 @@
 from typing import Callable, Dict, List, Optional
 
 from app.db import UNLIMITED_ROWS, get_connection
+from app.repositories.flash_sale_repository import adjust_flash_for_order, claim_flash_price
 
 ORDER_UPDATABLE_FIELDS = [
     "customer_name",
@@ -75,17 +76,41 @@ class OrderRepository:
                 if cursor.rowcount != 1:
                     raise ValueError("The requested quantity exceeds the available stock.")
 
-                unit_price = int(product_row["price"])
-                order_items.append(
-                    {
-                        "product_id": product_id,
-                        "product_name": it.get("product_name"),
-                        "product_image": it.get("product_image") or "",
-                        "product_price": unit_price,
-                        "quantity": quantity,
-                        "subtotal": unit_price * quantity,
-                    }
+                base_price = int(product_row["price"])
+                # Giá flash sale do máy chủ quyết định, nằm trong cùng giao dịch với dòng sản phẩm đã khóa.
+                # Chỉ phần số lượng còn trong suất và trong giới hạn mỗi khách được giá flash,
+                # phần còn lại tách thành dòng riêng với giá thường.
+                flash = claim_flash_price(
+                    cursor, product_id, base_price, quantity, user_id=user_id, phone=payload.get("phone")
                 )
+                flash_qty = flash["quantity"] if flash else 0
+                common = {
+                    "product_id": product_id,
+                    "product_name": it.get("product_name"),
+                    "product_image": it.get("product_image") or "",
+                }
+                if flash_qty:
+                    order_items.append(
+                        {
+                            **common,
+                            "flash_sale_id": flash["sale_id"],
+                            "original_price": base_price,
+                            "product_price": flash["price"],
+                            "quantity": flash_qty,
+                            "subtotal": flash["price"] * flash_qty,
+                        }
+                    )
+                if quantity - flash_qty > 0:
+                    order_items.append(
+                        {
+                            **common,
+                            "flash_sale_id": None,
+                            "original_price": None,
+                            "product_price": base_price,
+                            "quantity": quantity - flash_qty,
+                            "subtotal": base_price * (quantity - flash_qty),
+                        }
+                    )
 
             subtotal = sum(item["subtotal"] for item in order_items)
             membership_tier = None
@@ -145,9 +170,9 @@ class OrderRepository:
                     """
                     INSERT INTO order_items (
                         order_id, product_id, product_name, product_image,
-                        product_price, quantity, subtotal
+                        product_price, quantity, subtotal, flash_sale_id, original_price
                     )
-                    VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                     """,
                     (
                         order_id,
@@ -157,6 +182,8 @@ class OrderRepository:
                         item["product_price"],
                         item["quantity"],
                         item["subtotal"],
+                        item["flash_sale_id"],
+                        item["original_price"],
                     ),
                 )
 
@@ -328,8 +355,21 @@ class OrderRepository:
         self._conn.commit()
         return self.get_order(order_id)
 
+    def _sync_flash_on_status(self, cursor, order_id: int, new_status: str) -> None:
+        """Hủy đơn thì trả suất flash sale, mở lại đơn đã hủy thì lấy lại suất."""
+        cursor.execute("SELECT status FROM orders WHERE id = %s", (order_id,))
+        row = cursor.fetchone()
+        if not row:
+            return
+        old_status = row["status"]
+        if new_status == "cancelled" and old_status != "cancelled":
+            adjust_flash_for_order(cursor, order_id, -1)
+        elif old_status == "cancelled" and new_status != "cancelled":
+            adjust_flash_for_order(cursor, order_id, 1)
+
     def update_status(self, order_id: int, status: str) -> Optional[Dict]:
         cursor = self._conn.cursor()
+        self._sync_flash_on_status(cursor, order_id, status)
         cursor.execute(
             "UPDATE orders SET status = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
             (status, order_id),
@@ -359,6 +399,8 @@ class OrderRepository:
 
         values.append(order_id)
         cursor = self._conn.cursor()
+        if "status" in payload and payload["status"] is not None:
+            self._sync_flash_on_status(cursor, order_id, payload["status"])
         cursor.execute(
             f"UPDATE orders SET {', '.join(fields)}, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
             tuple(values),
@@ -370,6 +412,7 @@ class OrderRepository:
 
     def delete_order(self, order_id: int) -> bool:
         cursor = self._conn.cursor()
+        self._sync_flash_on_status(cursor, order_id, "cancelled")  # xóa đơn cũng trả suất flash sale
         cursor.execute("DELETE FROM orders WHERE id = %s", (order_id,))
         self._conn.commit()
         return cursor.rowcount > 0

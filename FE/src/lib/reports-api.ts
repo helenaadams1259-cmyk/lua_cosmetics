@@ -16,6 +16,8 @@ export type ReportRow = {
   cash_cod: number;
   cash_in: number;
   refunded: number;
+  flash_units: number;
+  flash_revenue: number;
 };
 
 export type RevenueReport = {

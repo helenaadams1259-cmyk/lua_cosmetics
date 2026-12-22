@@ -169,6 +169,27 @@ def import_legacy_sqlite_data(sqlite_path: Path = LEGACY_SQLITE_PATH) -> dict:
     return imported
 
 
+def _ensure_column(cursor, table: str, column: str, ddl: str) -> None:
+    """Thêm cột nếu chưa có (MySQL không có ADD COLUMN IF NOT EXISTS), để nâng cấp DB đang chạy."""
+    cursor.execute(
+        "SELECT COUNT(*) AS total FROM information_schema.columns "
+        "WHERE table_schema = %s AND table_name = %s AND column_name = %s",
+        (MYSQL_DATABASE, table, column),
+    )
+    if int(cursor.fetchone()["total"]) == 0:
+        cursor.execute(f"ALTER TABLE `{table}` ADD COLUMN `{column}` {ddl}")
+
+
+def _rename_column(cursor, table: str, old: str, new: str, ddl: str) -> None:
+    cursor.execute(
+        "SELECT COUNT(*) AS total FROM information_schema.columns "
+        "WHERE table_schema = %s AND table_name = %s AND column_name = %s",
+        (MYSQL_DATABASE, table, old),
+    )
+    if int(cursor.fetchone()["total"]) > 0:
+        cursor.execute(f"ALTER TABLE `{table}` CHANGE COLUMN `{old}` `{new}` {ddl}")
+
+
 def init_db() -> None:
     if not INIT_SQL_PATH.exists():
         raise FileNotFoundError(f"Database init file not found: {INIT_SQL_PATH}")
@@ -190,6 +211,9 @@ def init_db() -> None:
             is_first_run = int(cursor.fetchone()["total"]) == 0
             for statement in _split_statements(INIT_SQL_PATH.read_text(encoding="utf-8")):
                 cursor.execute(statement)
+            _ensure_column(cursor, "order_items", "flash_sale_id", "INT NULL")
+            _ensure_column(cursor, "order_items", "original_price", "INT NULL")
+            _rename_column(cursor, "flash_sale_products", "limit_per_order", "limit_per_customer", "INT NOT NULL DEFAULT 0")
         connection.commit()
     finally:
         connection.close()

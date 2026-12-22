@@ -1,3 +1,4 @@
+import { useFlashSale } from "@/lib/flash-sale";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { formatVND, discountPercent } from "@/lib/format";
@@ -45,6 +46,7 @@ function ProductDetail() {
   const splat = (params as { _splat?: string })._splat ?? "";
   const parsed = useMemo(() => parseSanPhamSlug(splat), [splat]);
 
+  const flashSale = useFlashSale();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [qty, setQty] = useState(1);
   const [activeImg, setActiveImg] = useState<string | null>(null);
@@ -144,8 +146,13 @@ function ProductDetail() {
   const price = Number(product.price) || 0;
   const original = Number(product.original_price) || 0;
   const oldPrice = original > price ? original : undefined;
-  const discount =
-    Number(product.discount_percent) > 0
+  const flashItem = flashSale.get(product.id);
+  const flashGuest = !flashSale.loggedIn ? flashSale.peek(product.id) : undefined;
+  const shownPrice = flashItem ? flashItem.sale_price : price;
+  const shownOld = flashItem ? price : oldPrice;
+  const discount = flashItem
+    ? discountPercent(shownPrice, shownOld)
+    : Number(product.discount_percent) > 0
       ? Math.round(Number(product.discount_percent))
       : discountPercent(price, oldPrice);
   const stock = Number(product.stock) || 0;
@@ -263,10 +270,22 @@ function ProductDetail() {
           </div>
 
           <div className="mt-5 flex flex-wrap items-baseline gap-3 rounded-xl bg-secondary/60 p-4">
-            <span className="text-3xl font-bold text-primary">{formatVND(price)}</span>
-            {oldPrice ? (
+            {flashGuest && (
+              <span className="w-full text-xs font-bold text-red-600">
+                ⚡ Đang có flash sale {formatVND(flashGuest.sale_price)} ·{" "}
+                <Link to="/dang-nhap" className="underline">Đăng nhập để mua giá flash</Link>
+              </span>
+            )}
+            {flashItem && (
+              <span className="w-full text-xs font-bold text-red-600">
+                ⚡ Flash sale · còn {flashItem.remaining} suất
+                {flashItem.limit_per_customer > 0 ? ` · tối đa ${flashItem.limit_per_customer} sản phẩm mỗi khách` : ""}
+              </span>
+            )}
+            <span className="text-3xl font-bold text-primary">{formatVND(shownPrice)}</span>
+            {shownOld ? (
               <>
-                <span className="text-lg text-muted-foreground line-through">{formatVND(oldPrice)}</span>
+                <span className="text-lg text-muted-foreground line-through">{formatVND(shownOld)}</span>
                 <span className="rounded-full bg-primary px-2 py-0.5 text-xs font-semibold text-primary-foreground">
                   -{discount}%
                 </span>

@@ -14,6 +14,7 @@ import { Route as DangKyRouteImport } from './routes/dang-ky'
 import { Route as DangNhapRouteImport } from './routes/dang-nhap'
 import { Route as DatHangThanhCongRouteImport } from './routes/dat-hang-thanh-cong'
 import { Route as DatLaiMatKhauRouteImport } from './routes/dat-lai-mat-khau'
+import { Route as FlashSaleRouteImport } from './routes/flash-sale'
 import { Route as GioHangRouteImport } from './routes/gio-hang'
 import { Route as QuenMatKhauRouteImport } from './routes/quen-mat-khau'
 import { Route as TaiKhoanRouteImport } from './routes/tai-khoan'
@@ -24,6 +25,7 @@ import { Route as AdminBaoCaoRouteImport } from './routes/admin.bao-cao'
 import { Route as AdminBrandsRouteImport } from './routes/admin.brands'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
 import { Route as AdminDashboardRouteImport } from './routes/admin.dashboard'
+import { Route as AdminFlashSaleRouteImport } from './routes/admin.flash-sale'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
@@ -60,6 +62,11 @@ const DatHangThanhCongRoute = DatHangThanhCongRouteImport.update({
 const DatLaiMatKhauRoute = DatLaiMatKhauRouteImport.update({
   id: '/dat-lai-mat-khau',
   path: '/dat-lai-mat-khau',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FlashSaleRoute = FlashSaleRouteImport.update({
+  id: '/flash-sale',
+  path: '/flash-sale',
   getParentRoute: () => rootRouteImport,
 } as any)
 const GioHangRoute = GioHangRouteImport.update({
@@ -110,6 +117,11 @@ const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
 const AdminDashboardRoute = AdminDashboardRouteImport.update({
   id: '/admin/dashboard',
   path: '/admin/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminFlashSaleRoute = AdminFlashSaleRouteImport.update({
+  id: '/admin/flash-sale',
+  path: '/admin/flash-sale',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminLoginRoute = AdminLoginRouteImport.update({
@@ -179,6 +191,7 @@ export interface FileRoutesByFullPath {
   '/dang-nhap': typeof DangNhapRoute
   '/dat-hang-thanh-cong': typeof DatHangThanhCongRoute
   '/dat-lai-mat-khau': typeof DatLaiMatKhauRoute
+  '/flash-sale': typeof FlashSaleRoute
   '/gio-hang': typeof GioHangRoute
   '/quen-mat-khau': typeof QuenMatKhauRoute
   '/tai-khoan': typeof TaiKhoanRouteWithChildren
@@ -188,6 +201,7 @@ export interface FileRoutesByFullPath {
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/flash-sale': typeof AdminFlashSaleRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -208,6 +222,7 @@ export interface FileRoutesByTo {
   '/dang-nhap': typeof DangNhapRoute
   '/dat-hang-thanh-cong': typeof DatHangThanhCongRoute
   '/dat-lai-mat-khau': typeof DatLaiMatKhauRoute
+  '/flash-sale': typeof FlashSaleRoute
   '/gio-hang': typeof GioHangRoute
   '/quen-mat-khau': typeof QuenMatKhauRoute
   '/thanh-toan': typeof ThanhToanRoute
@@ -216,6 +231,7 @@ export interface FileRoutesByTo {
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/flash-sale': typeof AdminFlashSaleRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -237,6 +253,7 @@ export interface FileRoutesById {
   '/dang-nhap': typeof DangNhapRoute
   '/dat-hang-thanh-cong': typeof DatHangThanhCongRoute
   '/dat-lai-mat-khau': typeof DatLaiMatKhauRoute
+  '/flash-sale': typeof FlashSaleRoute
   '/gio-hang': typeof GioHangRoute
   '/quen-mat-khau': typeof QuenMatKhauRoute
   '/tai-khoan': typeof TaiKhoanRouteWithChildren
@@ -246,6 +263,7 @@ export interface FileRoutesById {
   '/admin/brands': typeof AdminBrandsRoute
   '/admin/categories': typeof AdminCategoriesRoute
   '/admin/dashboard': typeof AdminDashboardRoute
+  '/admin/flash-sale': typeof AdminFlashSaleRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
@@ -268,6 +286,7 @@ export interface FileRouteTypes {
     | '/dang-nhap'
     | '/dat-hang-thanh-cong'
     | '/dat-lai-mat-khau'
+    | '/flash-sale'
     | '/gio-hang'
     | '/quen-mat-khau'
     | '/tai-khoan'
@@ -277,6 +296,7 @@ export interface FileRouteTypes {
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
+    | '/admin/flash-sale'
     | '/admin/login'
     | '/admin/orders'
     | '/admin/products'
@@ -297,6 +317,7 @@ export interface FileRouteTypes {
     | '/dang-nhap'
     | '/dat-hang-thanh-cong'
     | '/dat-lai-mat-khau'
+    | '/flash-sale'
     | '/gio-hang'
     | '/quen-mat-khau'
     | '/thanh-toan'
@@ -305,6 +326,7 @@ export interface FileRouteTypes {
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
+    | '/admin/flash-sale'
     | '/admin/login'
     | '/admin/orders'
     | '/admin/products'
@@ -325,6 +347,7 @@ export interface FileRouteTypes {
     | '/dang-nhap'
     | '/dat-hang-thanh-cong'
     | '/dat-lai-mat-khau'
+    | '/flash-sale'
     | '/gio-hang'
     | '/quen-mat-khau'
     | '/tai-khoan'
@@ -334,6 +357,7 @@ export interface FileRouteTypes {
     | '/admin/brands'
     | '/admin/categories'
     | '/admin/dashboard'
+    | '/admin/flash-sale'
     | '/admin/login'
     | '/admin/orders'
     | '/admin/products'
@@ -355,6 +379,7 @@ export interface RootRouteChildren {
   DangNhapRoute: typeof DangNhapRoute
   DatHangThanhCongRoute: typeof DatHangThanhCongRoute
   DatLaiMatKhauRoute: typeof DatLaiMatKhauRoute
+  FlashSaleRoute: typeof FlashSaleRoute
   GioHangRoute: typeof GioHangRoute
   QuenMatKhauRoute: typeof QuenMatKhauRoute
   TaiKhoanRoute: typeof TaiKhoanRouteWithChildren
@@ -364,6 +389,7 @@ export interface RootRouteChildren {
   AdminBrandsRoute: typeof AdminBrandsRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
   AdminDashboardRoute: typeof AdminDashboardRoute
+  AdminFlashSaleRoute: typeof AdminFlashSaleRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
@@ -409,6 +435,13 @@ declare module '@tanstack/react-router' {
       path: '/dat-lai-mat-khau'
       fullPath: '/dat-lai-mat-khau'
       preLoaderRoute: typeof DatLaiMatKhauRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/flash-sale': {
+      id: '/flash-sale'
+      path: '/flash-sale'
+      fullPath: '/flash-sale'
+      preLoaderRoute: typeof FlashSaleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/gio-hang': {
@@ -479,6 +512,13 @@ declare module '@tanstack/react-router' {
       path: '/admin/dashboard'
       fullPath: '/admin/dashboard'
       preLoaderRoute: typeof AdminDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin/flash-sale': {
+      id: '/admin/flash-sale'
+      path: '/admin/flash-sale'
+      fullPath: '/admin/flash-sale'
+      preLoaderRoute: typeof AdminFlashSaleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/login': {
@@ -594,6 +634,7 @@ const rootRouteChildren: RootRouteChildren = {
   DangNhapRoute: DangNhapRoute,
   DatHangThanhCongRoute: DatHangThanhCongRoute,
   DatLaiMatKhauRoute: DatLaiMatKhauRoute,
+  FlashSaleRoute: FlashSaleRoute,
   GioHangRoute: GioHangRoute,
   QuenMatKhauRoute: QuenMatKhauRoute,
   TaiKhoanRoute: TaiKhoanRouteWithChildren,
@@ -603,6 +644,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminBrandsRoute: AdminBrandsRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
   AdminDashboardRoute: AdminDashboardRoute,
+  AdminFlashSaleRoute: AdminFlashSaleRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,
