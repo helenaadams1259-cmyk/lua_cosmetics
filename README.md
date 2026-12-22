@@ -1,6 +1,7 @@
 # 💄 LuaCosmetics
 
-> Cửa hàng mỹ phẩm trên mạng (website bán hàng), làm cho một môn học.
+> Website bán mỹ phẩm và chăm sóc da, đề tài **Khóa luận tốt nghiệp** của Khoa Công nghệ Thông tin, Trường Đại học Công nghệ Kỹ thuật TP.HCM (2026).
+> Bản đang chạy trực tuyến: https://lua-cosmetics-fe.onrender.com/
 > Bạn chỉ cần làm theo từng bước bên dưới là sẽ chạy được trên máy của mình, kể cả khi chưa từng làm lập trình.
 
 ---
@@ -12,10 +13,12 @@
 3. [Chuẩn bị đồ nghề (cài một lần)](#-chuẩn-bị-đồ-nghề-cài-một-lần)
 4. [Cài đặt và chạy: 6 bước](#-cài-đặt-và-chạy-6-bước)
 5. [Tài khoản dùng thử](#-tài-khoản-dùng-thử)
-6. [Gặp lỗi? Đọc ở đây](#-gặp-lỗi-đọc-ở-đây)
-7. [Từ điển nhỏ](#-từ-điển-nhỏ)
-8. [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
-9. [Tác giả](#-tác-giả)
+6. [Chạy kiểm thử](#-chạy-kiểm-thử)
+7. [Triển khai trực tuyến](#-triển-khai-trực-tuyến)
+8. [Gặp lỗi? Đọc ở đây](#-gặp-lỗi-đọc-ở-đây)
+9. [Từ điển nhỏ](#-từ-điển-nhỏ)
+10. [Cấu trúc thư mục](#-cấu-trúc-thư-mục)
+11. [Tác giả](#-tác-giả)
 
 ---
 
@@ -25,9 +28,9 @@ Hãy tưởng tượng một **cửa hàng mỹ phẩm** nhưng nằm trong máy
 
 | Phần | Giống như... | Tên trong dự án | Công nghệ |
 |---|---|---|---|
-| **Giao diện** (phần bạn nhìn thấy và bấm) | Quầy hàng, kệ trưng bày | thư mục `FE` (Frontend) | React, TypeScript, Vite |
-| **Máy chủ** (phần xử lý phía sau) | Nhân viên bán hàng và thu ngân | thư mục `BE` (Backend) | Python, FastAPI |
-| **Cơ sở dữ liệu** (nơi cất thông tin) | Cuốn sổ ghi sản phẩm, đơn hàng, khách hàng | MySQL | MySQL |
+| **Giao diện** (phần bạn nhìn thấy và bấm) | Quầy hàng, kệ trưng bày | thư mục `FE` (Frontend) | React 19, TypeScript, Vite, TanStack Router và Query, Tailwind CSS |
+| **Máy chủ** (phần xử lý phía sau) | Nhân viên bán hàng và thu ngân | thư mục `BE` (Backend) | Python, FastAPI (kiến trúc Controller, Service, Repository) |
+| **Cơ sở dữ liệu** (nơi cất thông tin) | Cuốn sổ ghi sản phẩm, đơn hàng, khách hàng | MySQL (bản triển khai dùng TiDB Cloud tương thích MySQL) | MySQL |
 
 Ba phần này phải **chạy cùng lúc** thì cửa hàng mới mở cửa được. Đừng lo, các bước bên dưới sẽ chỉ bạn cách làm.
 
@@ -35,11 +38,26 @@ Ba phần này phải **chạy cùng lúc** thì cửa hàng mới mở cửa đ
 
 ## ✨ Website làm được gì?
 
+**Dành cho khách hàng**
+
 - 🛍️ Xem, tìm kiếm và lọc sản phẩm theo danh mục, thương hiệu, giá
-- 🛒 Đặt hàng và thanh toán bằng COD (trả tiền khi nhận hàng), VNPay hoặc MoMo (chỉ là chế độ thử nghiệm, **không tốn tiền thật**)
-- 🔐 Đăng nhập an toàn bằng JWT, có phân quyền cho admin (người quản lý)
-- 🧑‍💼 Trang quản trị: quản lý sản phẩm, danh mục, thương hiệu, đơn hàng
+- 🛒 Giỏ hàng và đặt hàng bằng COD (trả tiền khi nhận hàng) hoặc VNPay (môi trường thử nghiệm, **không tốn tiền thật**). MoMo chỉ là chế độ mô phỏng
+- 👤 Đăng ký, đăng nhập, quên và đổi mật khẩu, xem lịch sử và chi tiết đơn hàng, thanh toán lại đơn đang chờ
+- 🏅 Hạng thành viên (Thường, Bạc, Vàng, Kim cương) với mức giảm giá tự động theo tổng chi tiêu
+- 📍 Sổ địa chỉ giao hàng, chọn lại địa chỉ đã lưu khi thanh toán
+- ⚡ Mua sản phẩm trong chương trình Flash sale (giá riêng, số suất giới hạn, mỗi khách có hạn mức)
+- 🤖 Trợ lý AI (Gemini) tư vấn sản phẩm theo loại da và nhu cầu
+- 📱 Giao diện thích ứng trên điện thoại
+
+**Dành cho quản trị viên**
+
+- 🧑‍💼 Quản lý sản phẩm, danh mục, thương hiệu, đơn hàng (đổi trạng thái, xác nhận thanh toán, hủy đơn)
 - 📄 Nhập nhiều sản phẩm cùng lúc bằng file CSV
+- ⚡ Tạo và quản lý chương trình Flash sale
+- 📦 Quản lý tồn kho có lịch sử biến động (nhập hàng, điều chỉnh, bán, hoàn kho khi hủy đơn)
+- 📊 Báo cáo doanh thu và dòng tiền theo tuần, tháng, quý, năm, có biểu đồ
+- 🎄 Đổi banner và giao diện theo mùa
+- ✉️ Gửi email xác nhận đơn hàng (cần khóa Resend, không bắt buộc khi chạy thử)
 
 ---
 
@@ -51,7 +69,7 @@ Bạn cần cài 4 phần mềm. Nếu máy đã có rồi thì bỏ qua.
 |---|---|---|---|
 | **Git** | Tải dự án về máy | Bản nào cũng được | https://git-scm.com/downloads |
 | **Python** | Chạy máy chủ (BE) | từ 3.10 trở lên | https://www.python.org/downloads |
-| **Node.js** | Chạy giao diện (FE) | từ 18 trở lên | https://nodejs.org |
+| **Node.js** | Chạy giao diện (FE) | từ 20.19 trở lên (bản LTS) | https://nodejs.org |
 | **MySQL** | Lưu dữ liệu | từ 8.0 trở lên | https://dev.mysql.com/downloads/installer |
 
 > 💡 Khi cài **Python** trên Windows, nhớ tích vào ô **"Add Python to PATH"** ở màn hình đầu tiên. Nếu quên, lệnh `python` sẽ không chạy được.
@@ -265,7 +283,7 @@ mysql -u root -p -e "SHOW DATABASES;"
 
 File `.env` giống như **tờ giấy ghi các mật khẩu bí mật** của cửa hàng (mật khẩu database, khóa thanh toán...). Vì là bí mật nên nó **không được đưa lên GitHub**. Dự án có sẵn **bản mẫu** tên `BE/.env.example`, bạn chỉ cần sao chép nó ra rồi điền thông tin của mình.
 
-**3.1. Sao chép file mẫu**
+**3.1. Sao chép file mẫu** (file mẫu `BE/.env.example` chỉ có tên biến và giá trị giả, không chứa khóa thật)
 
 Dùng **terminal đang đứng trong thư mục `lua_cosmetics`** (giống bước 2; nếu đã tắt thì mở lại theo hướng dẫn ở trên). Bấm chuột vào cửa sổ terminal, gõ lệnh phù hợp với máy của bạn rồi nhấn `Enter`:
 
@@ -289,10 +307,13 @@ Bảng dưới cho biết điền gì và lấy ở đâu:
 | Nhóm | Các biến | Điền gì? | Lấy ở đâu? |
 |---|---|---|---|
 | 🗄️ Database | `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_USER`, `MYSQL_PASSWORD`, `MYSQL_DATABASE` | Xem khung bên dưới bảng này | Chính là thông tin bạn đã đặt khi cài MySQL |
-| 🔑 JWT | `JWT_SECRET` | Một chuỗi bất kỳ, càng dài và khó đoán càng tốt (ví dụ `hay-dat-chuoi-nay-that-dai-123`) | Tự nghĩ ra |
-| 💳 VNPay | các biến bắt đầu bằng `VNPAY_` | Thông tin tài khoản thử nghiệm | Đăng ký tại https://sandbox.vnpayment.vn |
-| 💳 MoMo | các biến bắt đầu bằng `MOMO_` | Khóa thử nghiệm | https://developers.momo.vn |
-| ✉️ Email | `RESEND_API_KEY`, các biến bắt đầu bằng `MAIL_FROM_` | Khóa gửi email | Đăng ký tại https://resend.com |
+| 🔑 JWT | `JWT_SECRET` | Một chuỗi bất kỳ, càng dài và khó đoán càng tốt | Tự nghĩ ra, **không dùng chuỗi trong tài liệu này** |
+| 🌐 Địa chỉ giao diện | `FRONTEND_URL` | `http://localhost:8080` khi chạy trên máy | Địa chỉ giao diện ở bước 5 |
+| 💳 VNPay | `VNPAY_TMN_CODE`, `VNPAY_HASH_SECRET`, `VNPAY_RETURN_URL` | Thông tin tài khoản thử nghiệm của chính bạn | Đăng ký tại https://sandbox.vnpayment.vn |
+| 🤖 Trợ lý AI | `GEMINI_API_KEY` (tùy chọn `GEMINI_MODEL`) | Khóa Gemini của bạn | https://aistudio.google.com |
+| ✉️ Email | `RESEND_API_KEY`, `MAIL_FROM_ADDRESS`, `MAIL_FROM_NAME` | Khóa gửi email | Đăng ký tại https://resend.com |
+
+> 🔒 **Tuyệt đối không đưa khóa và mật khẩu thật lên GitHub.** Chỉ ghi chúng trong `BE/.env` (file này đã được Git bỏ qua) hoặc trong mục Environment của Render.
 
 **Nhóm Database: 5 dòng này phải giống hệt như sau.** Mở file `BE/.env`, tìm 5 dòng bắt đầu bằng `MYSQL_` và sửa cho khớp:
 
@@ -311,7 +332,7 @@ MYSQL_DATABASE=lua_cosmetics
 
 > 💡 Phần mềm đã **tự dùng sẵn đúng các giá trị này** nếu trong `.env` bạn không ghi gì. Nhưng nếu dòng đó **có trong file mà để trống** (ví dụ `MYSQL_PASSWORD=`) thì máy sẽ hiểu là "mật khẩu rỗng" và báo lỗi. Vì vậy hãy kiểm tra kỹ 5 dòng trên, đừng để trống.
 
-> ✅ **Chỉ muốn xem thử giao diện và sản phẩm?** Bạn **chỉ cần điền 2 nhóm: Database và JWT**. Các nhóm còn lại (VNPay, MoMo, Email) chỉ cần khi bạn muốn thử thanh toán hoặc gửi email. Cứ để trống cũng được, phần còn lại của web vẫn chạy bình thường.
+> ✅ **Chỉ muốn xem thử giao diện và sản phẩm?** Bạn **chỉ cần điền 2 nhóm: Database và JWT**. Các nhóm còn lại (VNPay, trợ lý AI, Email) chỉ cần khi bạn muốn thử thanh toán hoặc gửi email. Cứ để trống cũng được, phần còn lại của web vẫn chạy bình thường.
 
 **3.3. Lưu file lại** (`Ctrl + S`).
 
@@ -403,7 +424,7 @@ Gõ lệnh sau rồi nhấn `Enter`:
 npm run dev
 ```
 
-✅ **Thành công khi:** terminal hiện dòng giống như `Local: http://localhost:5173/`.
+✅ **Thành công khi:** terminal hiện dòng giống như `Local: http://localhost:8080/`.
 
 ---
 
@@ -411,7 +432,7 @@ npm run dev
 
 Mở trình duyệt (Chrome, Edge, Firefox...) và vào:
 
-### 👉 http://localhost:5173
+### 👉 http://localhost:8080
 
 Nếu bạn thấy trang web bán mỹ phẩm hiện ra, **chúc mừng, bạn đã chạy thành công!** 🎊
 
@@ -427,11 +448,55 @@ Nếu bạn thấy trang web bán mỹ phẩm hiện ra, **chúc mừng, bạn �
 
 ## 🔑 Tài khoản dùng thử
 
-| Vai trò | Tên đăng nhập | Mật khẩu |
-|---|---|---|
- feature/them-tai-khoan-test
-| Quản trị viên (Admin) | `admin` | _admin123_ |
-| Khách hàng (User) | `nguyentho715@gmail.com` | _bosua123_ |
+Vì repository này công khai, nhóm **không ghi mật khẩu** trong tài liệu.
+
+| Vai trò | Cách có tài khoản |
+|---|---|
+| Khách hàng | Tự đăng ký tại trang **Đăng ký** của website, dùng email và mật khẩu của bạn |
+| Quản trị viên (Admin) | Khi chạy trên máy cá nhân, tạo mật khẩu riêng bằng tệp `BE/generate_admin_hash.py`, rồi cập nhật cột `password` của tài khoản `admin` trong bảng `users` |
+
+- Tài khoản quản trị mặc định chỉ dùng để phát triển trên máy cá nhân. **Không** dùng cho website đã triển khai.
+- Tài khoản demo cho giảng viên và hội đồng được nhóm gửi riêng trong hồ sơ nộp bài.
+
+---
+
+## 🧪 Chạy kiểm thử
+
+**Kiểm thử máy chủ (pytest).** Mở terminal trong thư mục `BE`, kích hoạt `venv` (mục 4.2), rồi chạy:
+
+```bash
+pip install pytest httpx
+```
+
+```bash
+python -m pytest tests -q
+```
+
+- Bộ test dùng một database riêng tên `lua_cosmetics_test`. Mỗi lần chạy, database này **bị xóa và tạo lại**, nên không ảnh hưởng đến database `lua_cosmetics` của bạn.
+- Để xem độ phủ mã nguồn, cài thêm `pip install pytest-cov` rồi chạy `python -m pytest tests --cov=app`.
+
+**Kiểm thử giao diện (Playwright).** Cần máy chủ (bước 4) và giao diện (bước 5) đang chạy. Mở terminal thứ ba trong thư mục `FE`:
+
+```bash
+npx playwright install chromium
+```
+
+```bash
+npx playwright test
+```
+
+Các kịch bản nằm trong `FE/e2e/nghiem-thu.spec.ts`.
+
+**Kiểm tra chất lượng trợ lý AI.** Tệp `BE/scripts/chat_eval.py` chạy bộ 50 câu hỏi mẫu qua trợ lý và ghi kết quả ra CSV. Cần khóa `GEMINI_API_KEY` hợp lệ.
+
+---
+
+## ☁️ Triển khai trực tuyến
+
+- Bản chạy thật: https://lua-cosmetics-fe.onrender.com/ (giao diện và máy chủ đặt trên **Render**, database là **TiDB Cloud**).
+- Khi một Pull Request được gộp vào nhánh `main`, Render tự động triển khai lại.
+- Các biến cấu hình (`MYSQL_*`, `JWT_SECRET`, `VNPAY_*`, `GEMINI_API_KEY`, `RESEND_API_KEY`, `FRONTEND_URL`...) được nhập trong mục **Environment** của Render, **không** nằm trong mã nguồn. Với TiDB Cloud, đặt `MYSQL_SSL=true`.
+- Giao diện đọc địa chỉ máy chủ từ biến `VITE_API_URL`. Nếu không đặt, nó dùng `http://localhost:8000`.
 
 ---
 
@@ -444,9 +509,9 @@ Nếu bạn thấy trang web bán mỹ phẩm hiện ra, **chúc mừng, bạn �
 | `Access denied for user 'root'` | Sai mật khẩu MySQL | Mật khẩu theo hướng dẫn này là `root`. Nếu bạn đã đặt mật khẩu khác lúc cài MySQL thì dùng mật khẩu đó, và kiểm tra lại ở bước 2 cũng như ở file `BE/.env` |
 | `Can't connect to MySQL server` | MySQL chưa bật | Bật MySQL (trên Windows: mở **Services**, tìm **MySQL**, bấm **Start**) |
 | `No module named ...` | Chưa cài thư viện, hoặc chưa kích hoạt `venv` | Kích hoạt lại `venv` (mục 4.2) rồi chạy lại `pip install -r requirements.txt` |
-| `Address already in use` / cổng 8000 hoặc 5173 đã bị dùng | Có chương trình khác (hoặc bản cũ của dự án) đang chiếm cổng | Tắt chương trình đó (hoặc nhấn `Ctrl + C` ở cửa sổ cũ) rồi chạy lại |
+| `Address already in use` / cổng 8000 hoặc 8080 đã bị dùng | Có chương trình khác (hoặc bản cũ của dự án) đang chiếm cổng | Tắt chương trình đó (hoặc nhấn `Ctrl + C` ở cửa sổ cũ) rồi chạy lại |
 | Web mở lên nhưng **không có sản phẩm** | Máy chủ chưa chạy, hoặc chưa import database | Kiểm tra cửa sổ terminal ở bước 4 còn chạy không; làm lại bước 2 |
-| Bấm thanh toán VNPay/MoMo bị lỗi | Chưa điền khóa thanh toán trong `.env` | Điền nhóm VNPay/MoMo ở bước 3 rồi **khởi động lại máy chủ** (`Ctrl + C`, chạy lại lệnh ở 4.4) |
+| Bấm thanh toán VNPay bị lỗi | Chưa điền khóa thanh toán trong `.env` | Điền nhóm VNPay ở bước 3 rồi **khởi động lại máy chủ** (`Ctrl + C`, chạy lại lệnh ở 4.4) |
 | Sửa file `.env` nhưng không thấy thay đổi | Máy chủ chỉ đọc `.env` lúc bật | Tắt rồi bật lại máy chủ |
 
 > Vẫn chưa được? Hãy chụp màn hình dòng chữ báo lỗi (chữ đỏ) và gửi cho người hướng dẫn. Dòng lỗi chính là gợi ý quý nhất để tìm ra nguyên nhân.
@@ -468,7 +533,7 @@ Nếu bạn thấy trang web bán mỹ phẩm hiện ra, **chúc mừng, bạn �
 | **JWT** | "Thẻ ra vào" điện tử, giúp web nhớ bạn đã đăng nhập |
 | **COD** | Trả tiền mặt khi nhận hàng |
 | **Sandbox** | Chế độ chạy thử, tiền giả, không tốn tiền thật |
-| **Cổng (port)** | "Số cửa" của máy tính. Máy chủ ở cửa 8000, giao diện ở cửa 5173 |
+| **Cổng (port)** | "Số cửa" của máy tính. Máy chủ ở cửa 8000, giao diện ở cửa 8080 |
 | **`localhost`** | Nghĩa là "chính máy tính của bạn" |
 | **Môi trường ảo (`venv`)** | Hộp riêng chứa thư viện cho một dự án |
 
@@ -480,10 +545,14 @@ Nếu bạn thấy trang web bán mỹ phẩm hiện ra, **chúc mừng, bạn �
 lua_cosmetics/
 ├── BE/                 # Máy chủ (Backend, FastAPI)
 │   ├── app/            # Code chính: controllers, services, repositories, schemas
-│   ├── .env.example (chưa có, sẽ update sau)    # File mẫu cấu hình (sao chép thành .env)
-│   ├── sql/            # File SQL: init_db.sql, lua_cosmetics.sql
-│   └── tests/          # Các bài kiểm tra tự động
+│   ├── scripts/        # Công cụ phụ, ví dụ chat_eval.py (chấm trợ lý AI)
+│   ├── sql/            # File SQL: init_db.sql (cấu trúc), lua_cosmetics.sql (dữ liệu mẫu)
+│   ├── tests/          # Các bài kiểm tra tự động (pytest)
+│   ├── .env.example    # File mẫu cấu hình (sao chép thành .env)
+│   └── requirements.txt
 ├── FE/                 # Giao diện (Frontend, React + TypeScript)
+│   ├── src/            # Code chính: routes, components, lib
+│   └── e2e/            # Kiểm thử giao diện (Playwright)
 └── README.md           # File bạn đang đọc
 ```
 
@@ -493,4 +562,9 @@ Máy chủ được tổ chức theo kiến trúc **Controller → Service → R
 
 ## 👤 Tác giả
 
-**Tha Thi** · [GitHub](https://github.com/helenaadams1259-cmyk)
+Khóa luận tốt nghiệp, Khoa Công nghệ Thông tin, Trường Đại học Công nghệ Kỹ thuật TP.HCM.
+
+- **Nguyễn Thanh Thiện** (24810099) · [GitHub](https://github.com/helenaadams1259-cmyk)
+- **Nguyễn Thị Ngọc Thơ** (24810101) · [GitHub](https://github.com/tho539613-commits)
+
+Giảng viên hướng dẫn: **ThS. Hoàng Thái Xuân Khoa**.
