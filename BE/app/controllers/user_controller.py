@@ -1,4 +1,6 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+
+from app.auth import require_admin
 
 from app.schemas.user_schema import UserCreate, UserRead
 from app.services.user_service import UserService
@@ -6,7 +8,7 @@ from app.services.user_service import UserService
 router = APIRouter(prefix="/users", tags=["users"])
 service = UserService()
 
-@router.post("/", response_model=UserRead)
+@router.post("/", response_model=UserRead, dependencies=[Depends(require_admin)])
 def create_user(user_in: UserCreate):
     try:
         return service.create_user(user_in)
