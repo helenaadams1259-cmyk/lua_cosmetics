@@ -36,7 +36,14 @@ export function useFlashSale() {
     get: (productId: string | number): FlashItem | undefined => {
       if (!loggedIn) return undefined;
       const it = byProduct.get(Number(productId));
-      return it && it.remaining > 0 ? it : undefined;
+      if (!it || it.remaining <= 0 || it.my_remaining === 0) return undefined;
+      return it;
+    },
+    /** Khách đã dùng hết suất flash của sản phẩm này (trả về mục để hiển thị thông báo). */
+    used: (productId: string | number): FlashItem | undefined => {
+      if (!loggedIn) return undefined;
+      const it = byProduct.get(Number(productId));
+      return it && it.my_remaining === 0 ? it : undefined;
     },
     /** Mục flash sale của sản phẩm, kể cả khi khách chưa đăng nhập (chỉ để hiển thị lời mời đăng nhập). */
     peek: (productId: string | number): FlashItem | undefined => {

@@ -147,6 +147,7 @@ function ProductDetail() {
   const original = Number(product.original_price) || 0;
   const oldPrice = original > price ? original : undefined;
   const flashItem = flashSale.get(product.id);
+  const flashUsed = flashSale.used(product.id);
   const flashGuest = !flashSale.loggedIn ? flashSale.peek(product.id) : undefined;
   const shownPrice = flashItem ? flashItem.sale_price : price;
   const shownOld = flashItem ? price : oldPrice;
@@ -270,6 +271,11 @@ function ProductDetail() {
           </div>
 
           <div className="mt-5 flex flex-wrap items-baseline gap-3 rounded-xl bg-secondary/60 p-4">
+            {flashUsed && (
+              <span className="w-full text-xs font-medium text-muted-foreground">
+                Bạn đã dùng hết suất flash sale của sản phẩm này, các lần mua tiếp theo tính giá thường.
+              </span>
+            )}
             {flashGuest && (
               <span className="w-full text-xs font-bold text-red-600">
                 ⚡ Đang có flash sale {formatVND(flashGuest.sale_price)} ·{" "}
