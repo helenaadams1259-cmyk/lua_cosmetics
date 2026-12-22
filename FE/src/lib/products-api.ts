@@ -1,7 +1,7 @@
 import { apiRequest, normalizePaginated, type PaginatedResponse } from "./api-client";
 import { getAuthToken } from "./auth-api";
 
-const BASE_URL = "http://localhost:8000";
+const BASE_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
 
 export type BulkCsvRowError = { row_number: number; message: string };
 export type BulkCsvResult = {
