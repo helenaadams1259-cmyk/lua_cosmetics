@@ -29,6 +29,7 @@ CREATE TABLE IF NOT EXISTS products (
     price INT NOT NULL,
     original_price INT NULL,
     stock INT DEFAULT 0,
+    low_stock_threshold INT NOT NULL DEFAULT 10,
     rating DOUBLE DEFAULT 5,
     review_count INT DEFAULT 0,
     discount_percent INT DEFAULT 0,
@@ -42,6 +43,21 @@ CREATE TABLE IF NOT EXISTS products (
     KEY idx_products_created_at (created_at),
     CONSTRAINT fk_products_category FOREIGN KEY (category_id) REFERENCES categories(id),
     CONSTRAINT fk_products_brand FOREIGN KEY (brand_id) REFERENCES brands(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS inventory_movements (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    kind VARCHAR(20) NOT NULL,
+    quantity_change INT NOT NULL,
+    stock_after INT NOT NULL,
+    reason VARCHAR(255) NULL,
+    order_id INT NULL,
+    created_by VARCHAR(100) NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    KEY idx_inv_product_created (product_id, created_at),
+    KEY idx_inv_kind_created (kind, created_at),
+    CONSTRAINT fk_inv_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS product_images (

@@ -30,6 +30,7 @@ import { Route as AdminLoginRouteImport } from './routes/admin.login'
 import { Route as AdminOrdersRouteImport } from './routes/admin.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin.products'
 import { Route as AdminThemesRouteImport } from './routes/admin.themes'
+import { Route as AdminTonKhoRouteImport } from './routes/admin.ton-kho'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as SanPhamIndexRouteImport } from './routes/san-pham.index'
 import { Route as SanPhamSplatRouteImport } from './routes/san-pham.$'
@@ -144,6 +145,11 @@ const AdminThemesRoute = AdminThemesRouteImport.update({
   path: '/admin/themes',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminTonKhoRoute = AdminTonKhoRouteImport.update({
+  id: '/admin/ton-kho',
+  path: '/admin/ton-kho',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminUsersRoute = AdminUsersRouteImport.update({
   id: '/admin/users',
   path: '/admin/users',
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/themes': typeof AdminThemesRoute
+  '/admin/ton-kho': typeof AdminTonKhoRoute
   '/admin/users': typeof AdminUsersRoute
   '/san-pham/$': typeof SanPhamSplatRoute
   '/tai-khoan/doi-mat-khau': typeof TaiKhoanDoiMatKhauRoute
@@ -236,6 +243,7 @@ export interface FileRoutesByTo {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/themes': typeof AdminThemesRoute
+  '/admin/ton-kho': typeof AdminTonKhoRoute
   '/admin/users': typeof AdminUsersRoute
   '/san-pham/$': typeof SanPhamSplatRoute
   '/tai-khoan/doi-mat-khau': typeof TaiKhoanDoiMatKhauRoute
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
   '/admin/themes': typeof AdminThemesRoute
+  '/admin/ton-kho': typeof AdminTonKhoRoute
   '/admin/users': typeof AdminUsersRoute
   '/san-pham/$': typeof SanPhamSplatRoute
   '/tai-khoan/doi-mat-khau': typeof TaiKhoanDoiMatKhauRoute
@@ -301,6 +310,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/themes'
+    | '/admin/ton-kho'
     | '/admin/users'
     | '/san-pham/$'
     | '/tai-khoan/doi-mat-khau'
@@ -331,6 +341,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/themes'
+    | '/admin/ton-kho'
     | '/admin/users'
     | '/san-pham/$'
     | '/tai-khoan/doi-mat-khau'
@@ -362,6 +373,7 @@ export interface FileRouteTypes {
     | '/admin/orders'
     | '/admin/products'
     | '/admin/themes'
+    | '/admin/ton-kho'
     | '/admin/users'
     | '/san-pham/$'
     | '/tai-khoan/doi-mat-khau'
@@ -394,6 +406,7 @@ export interface RootRouteChildren {
   AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
   AdminThemesRoute: typeof AdminThemesRoute
+  AdminTonKhoRoute: typeof AdminTonKhoRoute
   AdminUsersRoute: typeof AdminUsersRoute
   SanPhamSplatRoute: typeof SanPhamSplatRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -549,6 +562,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminThemesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/ton-kho': {
+      id: '/admin/ton-kho'
+      path: '/admin/ton-kho'
+      fullPath: '/admin/ton-kho'
+      preLoaderRoute: typeof AdminTonKhoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin/users': {
       id: '/admin/users'
       path: '/admin/users'
@@ -649,6 +669,7 @@ const rootRouteChildren: RootRouteChildren = {
   AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,
   AdminThemesRoute: AdminThemesRoute,
+  AdminTonKhoRoute: AdminTonKhoRoute,
   AdminUsersRoute: AdminUsersRoute,
   SanPhamSplatRoute: SanPhamSplatRoute,
   AdminIndexRoute: AdminIndexRoute,
