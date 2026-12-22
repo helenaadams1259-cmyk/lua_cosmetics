@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { useCustomerAuth } from "@/lib/customer-auth";
+import { useFlashSale } from "@/lib/flash-sale";
 
 export type CartProduct = {
   id: string;
@@ -10,6 +11,9 @@ export type CartProduct = {
   image: string;
   category?: string;
   stock?: number;
+  /** Chỉ dùng để hiển thị: đang áp giá flash sale (price đã là giá flash, normalPrice là giá thường). */
+  flash?: boolean;
+  normalPrice?: number;
 };
 
 export type CartItem = {
@@ -25,7 +29,16 @@ type CartContextType = {
   clear: () => void;
   totalItems: number;
   subtotal: number;
-  detailed: Array<{ product: CartProduct; quantity: number; subtotal: number }>;
+  detailed: Array<{
+    product: CartProduct;
+    quantity: number;
+    subtotal: number;
+    /** Số lượng được tính giá flash (không vượt suất còn lại và giới hạn mỗi khách) và số lượng tính giá thường. */
+    flashQty: number;
+    normalQty: number;
+    flashPrice: number;
+    normalPrice: number;
+  }>;
   hasStockIssue: boolean;
 };
 
@@ -59,6 +72,7 @@ function readStoredCart(): CartItem[] {
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<CartItem[]>(readStoredCart);
+  const flash = useFlashSale();
 
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(items));
@@ -130,11 +144,31 @@ export function CartProvider({ children }: { children: ReactNode }) {
 
   const clear = () => setItems([]);
 
-  const detailed = items.map((i) => ({
-    product: i.product,
-    quantity: i.quantity,
-    subtotal: i.product.price * i.quantity,
-  }));
+  // Giỏ luôn lưu giá thường. Khi flash sale đang chạy thì hiển thị và tạm tính theo giá flash,
+  // hết flash sale tự trở về giá thường. Giá thật do máy chủ chốt lúc đặt hàng.
+  const detailed = items.map((i) => {
+    const fi = flash.get(i.product.id);
+    const normalPrice = i.product.price;
+    let flashQty = 0;
+    if (fi) {
+      flashQty = Math.min(i.quantity, fi.remaining);
+      const cap = fi.my_remaining ?? (fi.limit_per_customer > 0 ? fi.limit_per_customer : null);
+      if (cap !== null) flashQty = Math.min(flashQty, cap);
+      flashQty = Math.max(flashQty, 0);
+    }
+    const normalQty = i.quantity - flashQty;
+    const flashPrice = fi ? fi.sale_price : normalPrice;
+    const product = flashQty > 0 ? { ...i.product, price: flashPrice, normalPrice, flash: true } : i.product;
+    return {
+      product,
+      quantity: i.quantity,
+      subtotal: flashPrice * flashQty + normalPrice * normalQty,
+      flashQty,
+      normalQty,
+      flashPrice,
+      normalPrice,
+    };
+  });
 
   const totalItems = items.reduce((s, i) => s + i.quantity, 0);
   const subtotal = detailed.reduce((s, d) => s + d.subtotal, 0);

@@ -156,6 +156,8 @@ CREATE TABLE IF NOT EXISTS order_items (
     product_price INT NOT NULL,
     quantity INT NOT NULL,
     subtotal INT NOT NULL,
+    flash_sale_id INT NULL,
+    original_price INT NULL,
     KEY idx_order_items_order_id (order_id),
     CONSTRAINT fk_order_items_order FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -234,4 +236,29 @@ CREATE TABLE IF NOT EXISTS site_themes (
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     KEY idx_site_themes_active (is_active, starts_at, ends_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS flash_sales (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    starts_at DATETIME NOT NULL,
+    ends_at DATETIME NOT NULL,
+    is_active TINYINT NOT NULL DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    KEY idx_flash_sales_window (is_active, starts_at, ends_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS flash_sale_products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    flash_sale_id INT NOT NULL,
+    product_id INT NOT NULL,
+    sale_price INT NOT NULL,
+    quota INT NOT NULL,
+    sold INT NOT NULL DEFAULT 0,
+    limit_per_customer INT NOT NULL DEFAULT 0,
+    UNIQUE KEY uq_flash_sale_product (flash_sale_id, product_id),
+    KEY idx_flash_sale_products_product (product_id),
+    CONSTRAINT fk_fsp_sale FOREIGN KEY (flash_sale_id) REFERENCES flash_sales(id) ON DELETE CASCADE,
+    CONSTRAINT fk_fsp_product FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

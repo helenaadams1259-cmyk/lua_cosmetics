@@ -1,3 +1,4 @@
+import { FlashSaleBoard } from "@/components/FlashSaleBoard";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { CATEGORIES, type Product } from "@/lib/products";
@@ -172,6 +173,9 @@ function Home() {
         </Link>
       </section>
 
+      {/* Flash sale thật: đồng hồ do máy chủ tính, tự ẩn khi không có chương trình */}
+      <FlashSaleBoard variant="home" />
+
       {/* Categories */}
       <section className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         <div className="mb-8 flex items-end justify-between">
@@ -208,7 +212,7 @@ function Home() {
         </section>
       )}
 
-      {/* Featured (Flash Sale layout) */}
+      {/* Featured */}
       <section className="mx-auto max-w-7xl px-4 py-12 md:px-6">
         <div className="rounded-3xl bg-gradient-to-r from-primary to-primary/70 p-6 md:p-10">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -216,15 +220,8 @@ function Home() {
               <Flame className="h-7 w-7" />
               <div>
                 <h2 className="text-2xl font-bold">Sản phẩm nổi bật</h2>
-                <p className="text-sm opacity-90">Ưu đãi giới hạn trong hôm nay</p>
+                <p className="text-sm opacity-90">Được chọn lọc cho bạn</p>
               </div>
-            </div>
-            <div className="flex gap-2 text-primary-foreground">
-              {["02", "45", "18"].map((t, i) => (
-                <div key={i} className="grid h-12 w-12 place-items-center rounded-lg bg-background/20 font-bold backdrop-blur">
-                  {t}
-                </div>
-              ))}
             </div>
           </div>
           {state.status === "loading" ? (
@@ -249,12 +246,11 @@ function Home() {
                       <span className="whitespace-nowrap text-sm font-bold text-primary">{formatVND(p.price)}</span>
                       {p.oldPrice && <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(p.oldPrice)}</span>}
                     </div>
-                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
-                      <div className="h-full w-2/3 rounded-full bg-primary" />
-                    </div>
-                    <p className="mt-1 text-[10px] text-muted-foreground">
-                      Giảm {discountPercent(p.price, p.oldPrice)}%
-                    </p>
+                    {discountPercent(p.price, p.oldPrice) > 0 && (
+                      <p className="mt-1 text-[10px] text-muted-foreground">
+                        Giảm {discountPercent(p.price, p.oldPrice)}%
+                      </p>
+                    )}
                   </div>
                 </Link>
               ))}

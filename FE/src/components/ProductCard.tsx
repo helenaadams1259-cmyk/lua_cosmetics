@@ -3,11 +3,15 @@ import { Star, ShoppingBag, Eye } from "lucide-react";
 import type { Product } from "@/lib/products";
 import { formatVND, discountPercent } from "@/lib/format";
 import { useCart } from "@/lib/cart";
+import { useFlashSale } from "@/lib/flash-sale";
 import { toast } from "sonner";
 
 export function ProductCard({ product }: { product: Product }) {
   const { add } = useCart();
-  const discount = discountPercent(product.price, product.oldPrice);
+  const flashItem = useFlashSale().get(product.id);
+  const shownPrice = flashItem ? flashItem.sale_price : product.price;
+  const shownOld = flashItem ? product.price : product.oldPrice;
+  const discount = discountPercent(shownPrice, shownOld);
   const splat = `${product.slug}-${product.id}.html`;
   const stock = typeof product.stock === "number" ? product.stock : 0;
   const outOfStock = stock <= 0;
@@ -28,6 +32,11 @@ export function ProductCard({ product }: { product: Product }) {
             outOfStock ? "opacity-60 grayscale" : ""
           }`}
         />
+        {flashItem && !outOfStock && (
+          <span className="absolute bottom-2 left-2 rounded-full bg-gradient-to-r from-orange-500 to-red-500 px-2 py-0.5 text-[11px] font-bold text-white shadow sm:bottom-3 sm:left-3">
+            ⚡ Flash sale
+          </span>
+        )}
         {discount > 0 && !outOfStock && (
           <span className="absolute left-2 top-2 rounded-full bg-primary px-2 py-0.5 text-[11px] font-semibold sm:left-3 sm:top-3 sm:px-2.5 sm:py-1 sm:text-xs text-primary-foreground">
             -{discount}%
@@ -59,9 +68,9 @@ export function ProductCard({ product }: { product: Product }) {
           <span className="ml-1">({product.reviewCount})</span>
         </div>
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0">
-          <span className="whitespace-nowrap text-[15px] font-bold text-primary sm:text-base">{formatVND(product.price)}</span>
-          {product.oldPrice && (
-            <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(product.oldPrice)}</span>
+          <span className="whitespace-nowrap text-[15px] font-bold text-primary sm:text-base">{formatVND(shownPrice)}</span>
+          {shownOld && (
+            <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(shownOld)}</span>
           )}
         </div>
         <p

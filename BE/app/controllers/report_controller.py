@@ -13,6 +13,7 @@ _SUM_KEYS = (
     "orders_total", "orders_completed", "orders_cancelled",
     "goods", "discount", "shipping", "revenue",
     "cash_vnpay", "cash_cod", "cash_in", "refunded",
+    "flash_units", "flash_revenue",
 )
 
 

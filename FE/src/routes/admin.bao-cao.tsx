@@ -201,6 +201,7 @@ function ReportPage() {
                     <Th right>COD đã giao</Th>
                     <Th right>Tiền vào</Th>
                     <Th right>Đã hoàn</Th>
+                    <Th right>Hàng flash sale</Th>
                   </tr>
                 </thead>
                 <tbody>
@@ -218,6 +219,7 @@ function ReportPage() {
                       <Td right>{formatVND(r.cash_cod)}</Td>
                       <Td right bold>{formatVND(r.cash_in)}</Td>
                       <Td right>{formatVND(r.refunded)}</Td>
+                      <Td right>{r.flash_units > 0 ? `${r.flash_units} sp · ${formatVND(r.flash_revenue)}` : "0₫"}</Td>
                     </tr>
                   ))}
                   <tr className="bg-slate-50 font-semibold">
@@ -233,6 +235,7 @@ function ReportPage() {
                     <Td right>{formatVND(t.cash_cod)}</Td>
                     <Td right>{formatVND(t.cash_in)}</Td>
                     <Td right>{formatVND(t.refunded)}</Td>
+                    <Td right>{t.flash_units > 0 ? `${t.flash_units} sp · ${formatVND(t.flash_revenue)}` : "0₫"}</Td>
                   </tr>
                 </tbody>
               </table>
@@ -244,6 +247,7 @@ function ReportPage() {
             <p>Các số được nhóm theo ngày đặt hàng.</p>
             <p>Doanh thu = tổng thanh toán của các đơn đã hoàn tất, không tính đơn đã hủy.</p>
             <p>Tiền vào = đơn VNPay đã thanh toán + đơn COD đã giao thành công. Đơn VNPay đã hoàn tiền không còn được tính vào Tiền vào.</p>
+            <p>Hàng flash sale = số sản phẩm và tiền hàng của các dòng bán theo giá flash trong đơn đã hoàn tất (đã nằm trong Doanh thu, chưa trừ ưu đãi hạng thành viên).</p>
             <p>Đã hoàn = tổng thanh toán của các đơn có trạng thái hoàn tiền, chỉ để đối chiếu.</p>
             <p className="pt-2">Số liệu tại thời điểm <LiveClock live={live} updatedAt={updatedAt} /></p>
           </div>
