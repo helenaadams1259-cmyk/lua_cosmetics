@@ -20,6 +20,7 @@ import {
 } from "@/lib/products-api";
 
 import { HomeBanner } from "@/components/HomeBanner";
+import { fetchPublicCategories, type PublicCategory } from "@/lib/public-catalog-api";
 
 export const Route = createFileRoute("/")({
   component: Home,
@@ -32,6 +33,22 @@ type State =
 
 function Home() {
   const [state, setState] = useState<State>({ status: "loading" });
+  // Danh mục thật từ máy chủ (có slug) để bấm vào là lọc đúng danh mục
+  const [categories, setCategories] = useState<PublicCategory[] | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchPublicCategories()
+      .then((list) => {
+        if (!cancelled) setCategories(list);
+      })
+      .catch(() => {
+        if (!cancelled) setCategories([]);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -164,17 +181,20 @@ function Home() {
           </div>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-          {CATEGORIES.map((c) => (
+          {(categories && categories.length > 0
+            ? categories.map((c) => ({ key: String(c.id), name: c.name, slug: c.slug ?? "" }))
+            : CATEGORIES.map((n) => ({ key: n, name: n, slug: "" }))
+          ).map((c) => (
             <Link
-              key={c}
+              key={c.key}
               to="/san-pham"
-              search={{ category: c } as never}
+              search={(c.slug ? { slug: c.slug } : { q: c.name }) as never}
               className="hover-lift group flex flex-col items-center justify-center rounded-2xl border border-border bg-card p-4 text-center"
             >
               <div className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-pink-soft to-beige text-primary transition-transform group-hover:scale-110">
                 <Sparkles className="h-6 w-6" />
               </div>
-              <p className="mt-3 text-sm font-medium">{c}</p>
+              <p className="mt-3 text-sm font-medium">{c.name}</p>
             </Link>
           ))}
         </div>
@@ -224,10 +244,10 @@ function Home() {
                     <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
                   </div>
                   <div className="p-3">
-                    <p className="line-clamp-2 min-h-[2.5rem] text-xs font-medium">{p.name}</p>
-                    <div className="mt-2 flex items-baseline gap-2">
-                      <span className="text-sm font-bold text-primary">{formatVND(p.price)}</span>
-                      {p.oldPrice && <span className="text-xs text-muted-foreground line-through">{formatVND(p.oldPrice)}</span>}
+                    <p className="line-clamp-2 h-[2.7em] break-words text-xs font-medium leading-[1.35]">{p.name}</p>
+                    <div className="mt-2 flex flex-wrap items-baseline gap-x-2 gap-y-0">
+                      <span className="whitespace-nowrap text-sm font-bold text-primary">{formatVND(p.price)}</span>
+                      {p.oldPrice && <span className="whitespace-nowrap text-xs text-muted-foreground line-through">{formatVND(p.oldPrice)}</span>}
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-secondary">
                       <div className="h-full w-2/3 rounded-full bg-primary" />
@@ -340,19 +360,19 @@ function ProductSection({
 }) {
   return (
     <section id={anchor} className="mx-auto max-w-7xl scroll-mt-24 px-4 py-12 md:px-6">
-      <div className="mb-8 flex items-end justify-between">
-        <div>
+      <div className="mb-6 flex items-end justify-between gap-3 md:mb-8">
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold md:text-3xl">{title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>
         </div>
-        <Link to="/san-pham" className="text-sm font-medium text-primary hover:underline">Xem tất cả →</Link>
+        <Link to="/san-pham" className="shrink-0 whitespace-nowrap text-sm font-medium text-primary hover:underline">Xem tất cả →</Link>
       </div>
       {status === "loading" ? (
         <ProductGridSkeleton />
       ) : products.length === 0 ? (
         <EmptyBanner label={emptyLabel} />
       ) : (
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
           {products.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -364,7 +384,7 @@ function ProductSection({
 
 function ProductGridSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
       {Array.from({ length: 8 }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-2xl border border-border bg-card">
           <div className="aspect-square animate-pulse bg-muted" />

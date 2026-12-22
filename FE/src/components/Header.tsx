@@ -18,12 +18,12 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 md:px-6">
-        <Link to="/" className="flex items-center gap-2">
-          <div className="logo-mark grid h-9 w-9 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">
+      <div className="mx-auto flex max-w-7xl items-center gap-2 px-4 py-3 sm:gap-4 sm:py-4 md:px-6">
+        <Link to="/" className="flex min-w-0 items-center gap-2">
+          <div className="logo-mark grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground font-display text-lg">
             L
           </div>
-          <span className="font-display text-xl font-bold text-foreground">Lụa Cosmetics</span>
+          <span className="truncate font-display text-lg font-bold text-foreground sm:text-xl">Lụa Cosmetics</span>
         </Link>
 
         <nav className="ml-6 hidden items-center gap-6 md:flex">
@@ -47,7 +47,7 @@ export function Header() {
           </div>
         </form>
 
-        <Link to="/gio-hang" className="relative ml-auto md:ml-0 inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-secondary">
+        <Link to="/gio-hang" className="relative ml-auto shrink-0 md:ml-0 inline-flex items-center gap-2 rounded-full border border-border px-3 py-2 text-sm font-medium hover:bg-secondary">
           <ShoppingBag className="h-4 w-4" />
           <span className="hidden sm:inline">Giỏ hàng</span>
           {totalItems > 0 && (
@@ -59,7 +59,7 @@ export function Header() {
 
         <AccountMenu />
 
-        <button onClick={() => setOpen(!open)} className="md:hidden">
+        <button onClick={() => setOpen(!open)} aria-label="Mở menu" className="shrink-0 p-1 md:hidden">
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
