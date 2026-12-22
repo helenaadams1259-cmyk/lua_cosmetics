@@ -96,3 +96,5 @@ Pipfile.lock
 # PyInstaller
 *.manifest
 *.spec
+
+!.env.example
